@@ -1,17 +1,31 @@
 {
   "site": {
     "title": "Parth Chavan | Portfolio",
+<<<<<<< HEAD
     "logoLight": "/media/images/logo-light.png",
     "logoDark": "/media/images/logo-dark.png",
+=======
+    "logoLight": "/media/images/site-logo-Light.png",
+    "logoDark": "/media/images/site-logo-Dark.png",
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     "backgroundImage": "",
-    "backgroundVideo": "",
+    "backgroundColor": "",
+    "backgroundColorOpacity": 100,
+    "backgroundVideo": "/media/videos/Rainbow_Flare_Nebula_Bg.mp4",
     "backgroundVideoOpacity": 0.3,
     "backgroundVideoSpeed": 3,
+    "backgroundVideoScroll": true,
+    "backgroundMusic": "",
+    "introVideoSound": false,
+    "themeSwitchRive": "/media/rive/dark_mode_lamp_switch.riv",
+    "themeSwitchStateMachine": "State Machine 1",
+    "dashboardTheme": "light",
+    "dashboardAccent": "#15986b",
     "sectionBackgrounds": {
       "home": {
         "image": "",
         "video": "",
-        "opacity": 0.24
+        "opacity": 0
       },
       "profile": {
         "image": "",
@@ -33,11 +47,199 @@
         "video": "",
         "opacity": 0.24
       },
+      "certificates": {
+        "image": "",
+        "video": "",
+        "opacity": 0.24
+      },
       "footer": {
         "image": "",
         "video": "",
         "opacity": 0.24
+      },
+      "navbar": {
+        "image": "",
+        "video": "",
+        "opacity": 0.24
+      },
+      "resume": {
+        "image": "",
+        "video": "",
+        "opacity": 0.24
       }
+    },
+    "sectionStyles": {
+      "home": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {
+          "secondaryButton": {
+            "layout": {
+              "x": 0.3543564404167875,
+              "y": 1.2128710370131757
+            }
+          },
+          "description": {
+            "layout": {}
+          }
+        }
+      },
+      "profile": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      },
+      "skills": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      },
+      "projects": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      },
+      "certificates": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      },
+      "contact": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      },
+      "footer": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      },
+      "navbar": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      },
+      "resume": {
+        "backgroundColor": "",
+        "fontFamily": "",
+        "fontSize": "",
+        "textColor": "",
+        "buttonColor": "",
+        "buttonTextColor": "",
+        "buttonBackgroundImage": "",
+        "buttonClickSound": "",
+        "buttonBorderRadius": "",
+        "buttonOpacity": 100,
+        "backgroundOpacity": 100,
+        "borderColor": "",
+        "borderWidth": 0,
+        "borderRadius": "",
+        "elements": {}
+      }
+    },
+    "navLabels": {
+      "home": "Home",
+      "profile": "Profile",
+      "skills": "Skills",
+      "projects": "Projects",
+      "certificates": "Certificates",
+      "contact": "Contact"
     },
     "themeColors": {
       "textLight": "#0f172a",
@@ -59,12 +261,54 @@
     "accentDark": "#7c3aed",
     "projectsTitle": "It's My Work",
     "projectsDescription": "A curated showcase of projects reflecting my development journey.",
-    "githubButtonLabel": "🔗 View GitHub Repository"
+    "githubButtonLabel": "🔗 View GitHub Repository",
+    "certificateSection": {
+      "eyebrow": "Check Out",
+      "title": "My Certificates",
+      "description": "I have completed programming courses to grow my skills and share a few of them here.",
+      "buttonLabel": "Know More",
+      "buttonUrl": ""
+    },
+    "mainBackgroundLight": "#f9fefb",
+    "mainBackgroundDark": "#0b0b0f",
+    "backgroundImageOpacity": 0.18,
+    "navbarStyle": {
+      "backgroundLight": "",
+      "backgroundDark": "",
+      "textLight": "",
+      "textDark": "",
+      "activeLight": "",
+      "activeDark": "",
+      "backgroundImage": "",
+      "backgroundVideo": "",
+      "backgroundMediaOpacity": 0.35,
+      "logoSize": 48,
+      "linkSize": 15
+    }
   },
   "hero": {
     "greeting": "Hi, I'm",
     "name": "Parth Chavan",
     "role": "Full Stack Developer | Tech Explorer",
+<<<<<<< HEAD
+=======
+    "greetingStyle": {
+      "fontSize": "",
+      "fontFamily": "",
+      "color": "",
+      "layout": {}
+    },
+    "nameStyle": {
+      "fontSize": "",
+      "fontFamily": "",
+      "color": ""
+    },
+    "roleStyle": {
+      "fontSize": "",
+      "fontFamily": "",
+      "color": ""
+    },
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     "image": "/media/images/images.webp",
     "descriptions": [
       "Passionate about building interactive web apps and backend systems.",
@@ -102,102 +346,173 @@
       "y": 9,
       "name": "Git",
       "image": "/media/images/logos/git.png",
+<<<<<<< HEAD
       "percent": 65
+=======
+      "percent": 65,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 25,
       "y": 13,
       "name": "ChatGPT",
       "image": "/media/images/logos/ChatGPT.png",
+<<<<<<< HEAD
       "percent": 88
+=======
+      "percent": 88,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 52,
       "y": 22,
       "name": "Java",
       "image": "/media/images/logos/java.png",
+<<<<<<< HEAD
       "percent": 82
+=======
+      "percent": 82,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 10,
       "y": 29,
       "name": "Figma",
       "image": "/media/images/logos/figma.png",
+<<<<<<< HEAD
       "percent": 74
+=======
+      "percent": 74,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 84,
       "y": 40,
       "name": "React",
       "image": "/media/images/logos/react.png",
+<<<<<<< HEAD
       "percent": 91
+=======
+      "percent": 91,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 6,
       "y": 46,
       "name": "VS Code",
       "image": "/media/images/logos/vs-code.png",
+<<<<<<< HEAD
       "percent": 68
+=======
+      "percent": 68,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 81,
       "y": 20,
       "name": "CSS",
       "image": "/media/images/logos/css.png",
+<<<<<<< HEAD
       "percent": 84
+=======
+      "percent": 84,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 87,
       "y": 61,
       "name": "HTML",
       "image": "/media/images/logos/html.png",
+<<<<<<< HEAD
       "percent": 90
+=======
+      "percent": 90,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 13,
       "y": 76,
       "name": "MySQL",
       "image": "/media/images/logos/mysql.png",
+<<<<<<< HEAD
       "percent": 77
+=======
+      "percent": 77,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 77,
       "y": 74,
       "name": "Pinterest",
       "image": "/media/images/logos/pintrest.png",
+<<<<<<< HEAD
       "percent": 45
+=======
+      "percent": 45,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 27,
       "y": 82,
       "name": "Spring Boot",
       "image": "/media/images/logos/spb.png",
+<<<<<<< HEAD
       "percent": 58
+=======
+      "percent": 58,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 51,
       "y": 88,
       "name": "Rive",
       "image": "/media/images/logos/rive.png",
+<<<<<<< HEAD
       "percent": 80
+=======
+      "percent": 80,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 62,
       "y": 91,
       "name": "Tailwind",
       "image": "/media/images/logos/tail.png",
+<<<<<<< HEAD
       "percent": 61
+=======
+      "percent": 61,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "x": 65,
       "y": 57,
       "name": "MongoDB",
       "image": "/media/images/logos/mongo.png",
+<<<<<<< HEAD
       "percent": 73
+=======
+      "percent": 73,
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     }
   ],
   "projects": [
     {
+<<<<<<< HEAD
       "name": "Portfolio",
       "tags": [
         "React",
@@ -210,6 +525,8 @@
       "link": "https://your-portfolio.com"
     },
     {
+=======
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
       "name": "Website",
       "tags": [
         "React",
@@ -220,7 +537,25 @@
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work.",
       "bgImage": "/media/images/bg111.png",
+<<<<<<< HEAD
       "link": "https://your-portfolio.com"
+=======
+      "link": "https://your-portfolio.com",
+      "includeInResume": true
+    },
+    {
+      "name": "Portfolio",
+      "tags": [
+        "React",
+        "Tailwind",
+        "Framer Motion",
+        "Rive"
+      ],
+      "description": "A sleek and responsive portfolio to showcase my skills and work.",
+      "bgImage": "/media/images/bg111.png",
+      "link": "https://your-portfolio.com",
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "name": "Poio Website",
@@ -232,7 +567,12 @@
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work.",
       "bgImage": "/media/images/bg111.png",
+<<<<<<< HEAD
       "link": "https://your-portfolio.com"
+=======
+      "link": "https://your-portfolio.com",
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "name": "Portfolio Website",
@@ -245,7 +585,12 @@
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work.",
       "bgImage": "/media/images/bg111.png",
+<<<<<<< HEAD
       "link": "https://your-portfolio.com"
+=======
+      "link": "https://your-portfolio.com",
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     },
     {
       "name": "Portfolio Website",
@@ -258,7 +603,12 @@
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work. A sleek and responsive portfolio to showcase my skills and work.",
       "bgImage": "/media/images/bg111.png",
+<<<<<<< HEAD
       "link": "https://your-portfolio.com"
+=======
+      "link": "https://your-portfolio.com",
+      "includeInResume": true
+>>>>>>> 40bc4189429a628a33d3fe5c7dd891a56e50a8e3
     }
   ],
   "contact": {
@@ -299,5 +649,24 @@
     "quote": "Develop to Learn. Learn to Develop.",
     "description": "Passionate about building impactful digital experiences.",
     "github": "https://github.com/Professor134"
-  }
+  },
+  "resume": {
+    "summary": "",
+    "qrImage": "",
+    "navLabel": "Resume",
+    "layout": "modern",
+    "themeColor": "#16a34a",
+    "fontFamily": "Arial, sans-serif",
+    "backgroundColor": "#e8edf3",
+    "paperColor": "#ffffff",
+    "textColor": "#172033"
+  },
+  "certificateSection": {
+    "eyebrow": "Check Out",
+    "title": "My Certificates",
+    "description": "I have completed programming courses to grow my skills and share a few of them here.",
+    "buttonLabel": "Know More",
+    "buttonUrl": ""
+  },
+  "certificates": []
 }
