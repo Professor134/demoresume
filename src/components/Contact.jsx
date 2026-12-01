@@ -3,9 +3,11 @@ import emailjs from "emailjs-com";
 import { motion } from "framer-motion";
 import PcRive from "pc-rive";
 import { usePortfolio } from "../data/PortfolioContext";
+import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 
 const Contact = () => {
   const { contact, site } = usePortfolio();
+  const textStyles = site.sectionStyles.contact.elements;
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -60,7 +62,8 @@ const Contact = () => {
             transition={{ duration: 0.6 }}
           >
             <motion.h2
-              className="text-3xl sm:text-4xl font-bold mb-8 text-[#16A34A] dark:text-[#7C3AED]"
+              className={`text-3xl sm:text-4xl font-bold mb-8 text-[#16A34A] dark:text-[#7C3AED] ${getElementTextClass(textStyles.title)}`}
+              style={getElementTextStyle(textStyles.title)}
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
@@ -80,6 +83,7 @@ const Contact = () => {
                 required
                 whileFocus={{ scale: 1.02 }}
                 className="w-full rounded-xl px-4 py-3 bg-white dark:bg-[#1E1E2A] border border-[#A7F3D0] dark:border-[#2E2E3A] focus:border-[#16A34A] dark:focus:border-[#7C3AED] focus:ring-2 focus:ring-[#16A34A]/30 dark:focus:ring-[#7C3AED]/30 outline-none transition-all"
+                style={getElementTextStyle(textStyles.formFields)}
               />
 
               {/* Email */}
@@ -92,6 +96,7 @@ const Contact = () => {
                 required
                 whileFocus={{ scale: 1.02 }}
                 className="w-full rounded-xl px-4 py-3 bg-white dark:bg-[#1E1E2A] border border-[#A7F3D0] dark:border-[#2E2E3A] focus:border-[#16A34A] dark:focus:border-[#7C3AED] focus:ring-2 focus:ring-[#16A34A]/30 dark:focus:ring-[#7C3AED]/30 outline-none transition-all"
+                style={getElementTextStyle(textStyles.formFields)}
               />
 
               {/* Message */}
@@ -104,6 +109,7 @@ const Contact = () => {
                 required
                 whileFocus={{ scale: 1.02 }}
                 className="w-full rounded-xl px-4 py-3 bg-white dark:bg-[#1E1E2A] border border-[#A7F3D0] dark:border-[#2E2E3A] focus:border-[#16A34A] dark:focus:border-[#7C3AED] focus:ring-2 focus:ring-[#16A34A]/30 dark:focus:ring-[#7C3AED]/30 outline-none transition-all resize-none"
+                style={getElementTextStyle(textStyles.formFields)}
               />
 
               {/* Submit Button */}
@@ -118,7 +124,8 @@ const Contact = () => {
 
               {status && (
                 <motion.p
-                  className="text-sm text-[#16A34A] dark:text-[#A78BFA] mt-2"
+                  className={`text-sm text-[#16A34A] dark:text-[#A78BFA] mt-2 ${getElementTextClass(textStyles.status)}`}
+                  style={getElementTextStyle(textStyles.status)}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                 >
@@ -148,7 +155,7 @@ const Contact = () => {
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="flex h-full w-full items-center justify-center bg-[#ECFDF5] text-xs font-semibold text-[#166534] dark:bg-[#1E1E2A] dark:text-[#C4B5FD]">
+                    <span className={`flex h-full w-full items-center justify-center bg-[#ECFDF5] text-xs font-semibold text-[#166534] dark:bg-[#1E1E2A] dark:text-[#C4B5FD] ${getElementTextClass(textStyles.socialLabel)}`} style={getElementTextStyle(textStyles.socialLabel)}>
                       {link.label}
                     </span>
                   )}

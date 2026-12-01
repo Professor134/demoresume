@@ -7,10 +7,12 @@ import { motion } from "framer-motion";
 import { usePortfolio } from "../data/PortfolioContext";
 import { scrollToSection } from "../utils/scrollToSection";
 import { useLenis } from "lenis/react";
+import { getElementTextStyle } from "../utils/textStyles";
 
 const Hero = () => {
   const portfolio = usePortfolio();
   const lenis = useLenis();
+  const textStyles = portfolio.site.sectionStyles.home.elements;
   const [ref, inView] = useInView({
     triggerOnce: true,
     threshold: 0.4,
@@ -43,9 +45,10 @@ const Hero = () => {
           flex items-center justify-center 
           p-6 lg:p-8">
             <img
-              src={portfolio.hero.image || "/images.webp"}
+              src={portfolio.hero.image || "/media/images/images.webp"}
               alt={`${portfolio.hero.name} introduction`}
               className="w-60 sm:w-72 lg:w-full max-w-xs object-contain"
+              style={getElementTextStyle(textStyles.image)}
             />
           </div>
 
@@ -67,21 +70,22 @@ const Hero = () => {
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.2 }}
               >
-                <p className="text-3xl sm:text-4xl lg:text-5xl font-semibold 
-                text-slate-500 dark:text-zinc-400">
+                <p className={`text-3xl sm:text-4xl lg:text-5xl font-semibold
+                text-slate-500 dark:text-zinc-400 ${portfolio.hero.greetingStyle.color ? "custom-text-color" : ""}`} style={getElementTextStyle(portfolio.hero.greetingStyle)}>
                   {portfolio.hero.greeting}
                 </p>
 
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold 
-                text-emerald-600 dark:text-violet-500 leading-tight mt-2">
+                <h1 className={`text-4xl sm:text-5xl lg:text-6xl font-bold
+                text-emerald-600 dark:text-violet-500 leading-tight mt-2 ${portfolio.hero.nameStyle.color ? "custom-text-color" : ""}`} style={getElementTextStyle(portfolio.hero.nameStyle)}>
                   {portfolio.hero.name}
                 </h1>
               </motion.div>
 
               {/* ROLE */}
               <motion.p
-                className="text-base sm:text-lg lg:text-xl font-medium 
-                text-slate-600 dark:text-zinc-300"
+                className={`text-base sm:text-lg lg:text-xl font-medium
+                  text-slate-600 dark:text-zinc-300 ${portfolio.hero.roleStyle.color ? "custom-text-color" : ""}`}
+                style={getElementTextStyle(portfolio.hero.roleStyle)}
                 initial={{ opacity: 0, y: -20 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.4 }}
@@ -95,6 +99,7 @@ const Hero = () => {
                 text-sm sm:text-base 
                 text-slate-600 dark:text-zinc-400 
                 leading-relaxed space-y-3"
+                style={getElementTextStyle(textStyles.description)}
                 initial={{ opacity: 0 }}
                 animate={inView ? { opacity: 1 } : {}}
                 transition={{ duration: 1.6 }}
@@ -127,6 +132,7 @@ const Hero = () => {
                   dark:bg-violet-600 dark:hover:bg-violet-700
                   transition-all duration-300
                   shadow-md hover:shadow-lg"
+                  style={getElementTextStyle(textStyles.primaryButton)}
                   onClick={() => moveToSection("projects")}
                 >
                   {portfolio.hero.primaryButton}
@@ -141,6 +147,7 @@ const Hero = () => {
                   text-sm sm:text-base font-medium
                   border-2 hero-contact-button
                   transition-all duration-300"
+                  style={getElementTextStyle(textStyles.secondaryButton)}
                   onClick={() => moveToSection("contact")}
                 >
                   {portfolio.hero.secondaryButton}

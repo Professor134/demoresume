@@ -8,6 +8,8 @@ import {
   FaGithub,
 } from "react-icons/fa";
 import { usePortfolio } from "../data/PortfolioContext";
+import PortfolioQrCode from "../components/PortfolioQrCode";
+import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 
 const socialIcons = {
   linkedin: FaLinkedin,
@@ -19,7 +21,8 @@ const socialIcons = {
 
 const Footer = () => {
   const portfolio = usePortfolio();
-  const { footer, contact } = portfolio;
+  const { footer, contact, resume } = portfolio;
+  const textStyles = portfolio.site.sectionStyles.footer.elements;
 
   return (
     <footer className="w-full bg-[#F9FEFB]/30 dark:bg-[#0B0B0F]/30 text-[#0F172A] dark:text-[#F5F3FF] mt-2 py-12 px-4 sm:px-6 lg:px-8">
@@ -39,19 +42,20 @@ const Footer = () => {
 
           {/* Left Section */}
           <div className="flex-1 space-y-2 sm:space-y-3 text-sm sm:text-base">
-            <h3 className="text-xl font-semibold">{footer.name}</h3>
-            <p className="text-[#334155] dark:text-[#D4D4D8]">{footer.role}</p>
-            <p className="text-[#64748B] dark:text-[#A1A1AA]">{footer.location}</p>
-            <p className="text-[#64748B] dark:text-[#A1A1AA]">
+            <h3 className={`text-xl font-semibold ${getElementTextClass(textStyles.name)}`} style={getElementTextStyle(textStyles.name)}>{footer.name}</h3>
+            <p className={`text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.role)}`} style={getElementTextStyle(textStyles.role)}>{footer.role}</p>
+            <p className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>{footer.location}</p>
+            <p className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>
               Email:{" "}
               <a
                 href={`mailto:${footer.email}`}
-                className="underline text-[#16A34A] dark:text-[#A78BFA] hover:opacity-80"
+                className={`underline text-[#16A34A] dark:text-[#A78BFA] hover:opacity-80 ${getElementTextClass(textStyles.details)}`}
+                style={getElementTextStyle(textStyles.details)}
               >
                 {footer.email}
               </a>
             </p>
-            <p className="text-[#64748B] dark:text-[#A1A1AA]">Phone: {footer.phone}</p>
+            <p className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>Phone: {footer.phone}</p>
           </div>
 
           {/* Divider */}
@@ -66,12 +70,16 @@ const Footer = () => {
               border-2 border-[#16A34A] dark:border-[#7C3AED]
               shadow-md transition-transform duration-300 scale-100 hover:scale-105"
             />
-            <p className="text-sm italic text-[#334155] dark:text-[#D4D4D8]">
+            <p className={`text-sm italic text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.quote)}`} style={getElementTextStyle(textStyles.quote)}>
               {`"${footer.quote}"`}
             </p>
-            <p className="text-xs sm:text-sm text-[#64748B] dark:text-[#A1A1AA]">
+            <p className={`text-xs sm:text-sm text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.description)}`} style={getElementTextStyle(textStyles.description)}>
               {footer.description}
             </p>
+            <div className="footer-portfolio-qr">
+              <PortfolioQrCode image={resume.qrImage} size={80} className="footer-portfolio-qr-image" />
+              <span>Scan to visit my portfolio</span>
+            </div>
           </div>
         </motion.div>
 
@@ -104,7 +112,7 @@ const Footer = () => {
         </div>
 
         {/* Bottom Copyright */}
-        <p className="text-xs mt-8 text-[#64748B] dark:text-[#A1A1AA] text-center">
+        <p className={`text-xs mt-8 text-[#64748B] dark:text-[#A1A1AA] text-center ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>
           © {new Date().getFullYear()} {footer.name}. All rights reserved.
         </p>
 

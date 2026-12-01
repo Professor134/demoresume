@@ -1,7 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export default function VideoIntro({ onEnd, src }) {
+export default function VideoIntro({ onEnd, src, soundEnabled = false }) {
   const videoRef = useRef(null);
+  const [soundOn, setSoundOn] = useState(Boolean(soundEnabled));
 
   useEffect(() => {
     const video = videoRef.current;
@@ -33,12 +34,33 @@ export default function VideoIntro({ onEnd, src }) {
       <video
         ref={videoRef}
         className="w-full h-full object-cover"
-        muted
+        muted={!soundOn}
         autoPlay
         playsInline
         preload="auto"
       >
-        <source src={src || "/ayo.mp4"} type="video/mp4" />
+        <source src={src || "/media/videos/ayo.mp4"} type="video/mp4" />
+
+        <button
+          type="button"
+          onClick={async () => {
+            const nextSoundOn = !soundOn;
+            setSoundOn(nextSoundOn);
+            if (!videoRef.current) return;
+            videoRef.current.muted = !nextSoundOn;
+            if (videoRef.current.paused) {
+              try {
+                await videoRef.current.play();
+              } catch (error) {
+                console.error("Could not play the intro video:", error);
+              }
+            }
+          }}
+          aria-pressed={soundOn}
+          className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8 rounded-full border border-white/30 bg-black/50 px-4 py-2 text-xs text-white backdrop-blur-md"
+        >
+          {soundOn ? "Mute intro" : "Enable intro sound"}
+        </button>
         Your browser does not support the video tag.
       </video>
 

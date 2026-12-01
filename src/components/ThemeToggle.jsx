@@ -1,54 +1,60 @@
-import React, { useEffect, useState } from "react";
-import { faCircleHalfStroke } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useEffect, useRef } from "react";
+import { useRive } from "@rive-app/react-canvas";
 
-const ThemeToggle = () => {
-  const [isDark, setIsDark] = useState(() =>
-    document.documentElement.classList.contains("dark")
-  );
+export default function ThemeToggle({
+  src,
+  stateMachine = "State Machine 1",
+  isDark,
+  onThemeChange,
+}) {
+  const lampOnInput = useRef(null);
+  const activeLampState = useRef("");
+  const machineReady = useRef(false);
+  const { rive, RiveComponent } = useRive({
+    src,
+    stateMachines: stateMachine,
+    autoplay: true,
+    automaticallyHandleEvents: true,
+    onStateChange: (event) => {
+      if (!machineReady.current) return;
+      const activeStates = Array.isArray(event?.data) ? event.data : [event?.data];
+      const lampState = activeStates.map((state) => String(state).toLowerCase()).find((state) => state.includes("lamp.on") || state.includes("lamp.off"));
+      if (!lampState || lampState === activeLampState.current) return;
+      activeLampState.current = lampState;
+      if (lampState.includes("lamp.on")) {
+        onThemeChange(false);
+      } else {
+        onThemeChange(true);
+      }
+    },
+  });
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme) {
-      setIsDark(savedTheme === "dark");
-    }
-  }, []);
+    if (!rive) return;
+    const input = (rive.stateMachineInputs(stateMachine) ?? []).find((stateMachineInput) => stateMachineInput.name === "lamp.on");
+    if (!input) return;
+    lampOnInput.current = input;
+    input.value = !isDark;
+    activeLampState.current = isDark ? "lamp.off" : "lamp.on";
+    machineReady.current = true;
+  }, [isDark, rive, stateMachine]);
 
-  useEffect(() => {
-    if (isDark) {
-      document.documentElement.classList.add("dark");
-      document.documentElement.classList.remove("light");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      document.documentElement.classList.add("light");
-      localStorage.setItem("theme", "light");
-    }
-  }, [isDark]);
+  const toggleTheme = () => {
+    const nextIsDark = !isDark;
+    if (lampOnInput.current) lampOnInput.current.value = !nextIsDark;
+    onThemeChange(nextIsDark);
+  };
 
   return (
     <button
-      onClick={() => setIsDark(!isDark)}
-      className="
-        ml-2 md:ml-4
-        px-3 md:px-5
-        py-2
-        rounded-full
-        text-lg md:text-xl
-        font-medium
-        transition-all duration-300 ease-in-out
-        bg-green-100 text-green-700
-        hover:bg-green-200
-        dark:bg-purple-900
-        dark:text-purple-300
-        dark:hover:bg-purple-800
-        shadow-sm
-        dark:shadow-lg
-      "
+      type="button"
+      className="theme-lamp-switch"
+      onClick={toggleTheme}
+      aria-label={`Switch to ${isDark ? "light" : "dark"} theme`}
+      aria-pressed={isDark}
+      title={`Switch to ${isDark ? "light" : "dark"} theme`}
     >
-      <FontAwesomeIcon icon={faCircleHalfStroke} />
+      <RiveComponent className="theme-lamp-switch-animation" />
     </button>
   );
-};
-
-export default ThemeToggle;
+}

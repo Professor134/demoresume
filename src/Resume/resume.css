@@ -1,0 +1,260 @@
+.resume-page {
+  position: relative;
+  min-height: 100vh;
+  padding: 88px 20px 48px;
+}
+
+.resume-background {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
+
+.resume-toolbar,
+.resume-sheet {
+  position: relative;
+  z-index: 1;
+}
+
+.resume-page.has-resume-button-background .resume-action-button {
+  background: var(--resume-button-color) !important;
+}
+
+.resume-action-button {
+  border-radius: var(--resume-button-radius, 999px);
+  opacity: var(--resume-button-opacity, 1);
+}
+
+.resume-page.has-resume-text-color .resume-sheet *:not(.custom-text-color) {
+  color: var(--resume-text-color) !important;
+}
+
+.resume-page.has-resume-text-color .resume-sheet .custom-text-color[style] {
+  color: var(--component-text-color) !important;
+}
+
+.resume-page.has-resume-button-text .resume-action-button {
+  color: var(--resume-button-text-color) !important;
+}
+
+.resume-page.has-resume-button-image .resume-action-button {
+  background-image: var(--resume-button-image) !important;
+  background-position: center;
+  background-size: cover;
+}
+
+.resume-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  width: min(100%, 900px);
+  margin: 0 auto 16px;
+}
+
+.resume-action-button {
+  border: 1px solid #16a34a;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  padding: 10px 16px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.resume-action-button.secondary {
+  background: transparent;
+  color: inherit;
+}
+
+.resume-sheet {
+  box-sizing: border-box;
+  width: min(100%, 900px);
+  margin: 0 auto;
+  border: 1px solid rgba(148, 163, 184, .35);
+  border-radius: 12px;
+  background: #fff;
+  color: #172033;
+  padding: clamp(24px, 5vw, 52px);
+  box-shadow: 0 18px 50px rgba(15, 23, 42, .12);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.resume-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 2px solid #d6e5ec;
+  padding-bottom: 18px;
+}
+
+.resume-heading h1 {
+  margin: 0;
+  font-size: clamp(32px, 6vw, 48px);
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.resume-role {
+  margin: 10px 0 12px;
+  color: #4c6471;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.resume-contact,
+.resume-portfolio-link {
+  margin: 5px 0;
+  color: #34495e;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.resume-sheet a {
+  color: #225d81;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.resume-qr {
+  flex: 0 0 92px;
+  margin: 0;
+  text-align: center;
+}
+
+.resume-qr-code {
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+  border: 1px solid #b7cbd4;
+  object-fit: contain;
+  background-color: #fff;
+  object-fit: contain;
+}
+
+.resume-qr figcaption {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.resume-sheet section {
+  margin-top: 22px;
+}
+
+.resume-sheet h2 {
+  margin: 0 0 9px;
+  border-bottom: 1px solid #dce5e9;
+  padding-bottom: 5px;
+  color: #26749a;
+  font-size: 14px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.resume-sheet p,
+.resume-entry-list {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.resume-entry-list {
+  display: grid;
+  gap: 9px;
+  padding-left: 18px;
+}
+
+.resume-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.resume-entry-heading > span {
+  flex: 0 0 auto;
+  margin-left: 10px;
+  color: #526977;
+  font-size: 11px;
+}
+
+.resume-entry-list li > p,
+.resume-entry-list li > a {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+}
+
+.resume-project-tags {
+  color: #526977;
+}
+
+.resume-sheet section,
+.resume-entry-list li {
+  break-inside: avoid;
+}
+
+@media (max-width: 520px) {
+  .resume-page {
+    padding: 82px 10px 24px;
+  }
+
+  .resume-toolbar {
+    justify-content: stretch;
+  }
+
+  .resume-action-button {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 11px;
+  }
+
+  .resume-heading {
+    gap: 12px;
+  }
+
+  .resume-qr {
+    flex-basis: 68px;
+  }
+
+  .resume-qr-code {
+    width: 66px;
+    height: 66px;
+  }
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+    size: A4;
+  }
+
+  .resume-page {
+    min-height: 0;
+    padding: 0;
+    background: #fff !important;
+  }
+
+  .resume-toolbar,
+  .theme-lamp-switch,
+  .portfolio-audio-control {
+    display: none !important;
+  }
+
+  .resume-sheet {
+    width: 100%;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}

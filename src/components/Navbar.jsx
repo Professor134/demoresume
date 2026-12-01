@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import ThemeToggle from "./ThemeToggle";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBars } from '@fortawesome/free-solid-svg-icons';
 import logo_l from "../assets/logo_l.png";
@@ -8,12 +7,16 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePortfolio } from "../data/PortfolioContext";
 import { scrollToSection } from "../utils/scrollToSection";
 import { useLenis } from "lenis/react";
+import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 
-const sections = ["home", "profile", "projects", "skills", "contact"];
+const sections = ["home", "profile", "skills", "projects", "certificates", "contact"];
 
-const Navbar = ({ onAdminOpen }) => {
+const Navbar = ({ onAdminOpen, onResume }) => {
   const portfolio = usePortfolio();
   const lenis = useLenis();
+  const navAppearance = portfolio.site.sectionStyles.navbar;
+  const navBackground = portfolio.site.sectionBackgrounds.navbar;
+  const navLinkStyle = navAppearance.elements.link;
   const [active, setActive] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
   const lastLogoTap = useRef(0);
@@ -23,6 +26,11 @@ const Navbar = ({ onAdminOpen }) => {
     if (lenis && target) lenis.scrollTo(target, { offset: -76, duration: 1.5 });
     else scrollToSection(id);
     setActive(id);
+  };
+  const playButtonSound = (event) => {
+    if (!navAppearance?.buttonClickSound || !event.target.closest("button")) return;
+    const sound = new Audio(navAppearance.buttonClickSound);
+    sound.play().catch((error) => console.error("Could not play the navigation button sound:", error));
   };
 
   useEffect(() => {
@@ -44,17 +52,33 @@ const Navbar = ({ onAdminOpen }) => {
 
   return (
     <motion.nav
-      className="
-        fixed top-0 left-0 w-full z-50
-        bg-[#F9FEFB]/70 dark:bg-[#0B0B0F]/70
-        border-b border-[#D1FAE5] dark:border-[#2E2E3A]
-        shadow-sm
-      "
+      className={`portfolio-navbar ${navAppearance?.textColor ? "has-section-text-color" : ""} ${navAppearance?.buttonColor ? "has-section-button-background" : ""} ${navAppearance?.buttonTextColor ? "has-section-button-text" : ""} ${navAppearance?.buttonBackgroundImage ? "has-section-button-image" : ""} fixed top-0 left-0 w-full z-50 bg-[#F9FEFB]/70 dark:bg-[#0B0B0F]/70 border-b border-[#D1FAE5] dark:border-[#2E2E3A] shadow-sm`}
+      style={{
+        backgroundColor: navAppearance?.backgroundColor
+          ? `color-mix(in srgb, ${navAppearance.backgroundColor} ${navAppearance.backgroundOpacity ?? 100}%, transparent)`
+          : undefined,
+        color: navAppearance?.textColor || undefined,
+        fontFamily: navAppearance?.fontFamily || undefined,
+        fontSize: navAppearance?.fontSize ? `${navAppearance.fontSize}px` : undefined,
+        border: navAppearance?.borderWidth ? `${navAppearance.borderWidth}px solid ${navAppearance.borderColor || "currentColor"}` : undefined,
+        borderRadius: navAppearance?.borderRadius || undefined,
+        "--section-button-color": navAppearance?.buttonColor || undefined,
+        "--section-button-text-color": navAppearance?.buttonTextColor || undefined,
+        "--section-button-image": navAppearance?.buttonBackgroundImage ? `url("${navAppearance.buttonBackgroundImage}")` : undefined,
+        "--section-button-radius": navAppearance?.buttonBorderRadius || undefined,
+        "--section-button-opacity": (navAppearance?.buttonOpacity ?? 100) / 100,
+      }}
+      onClickCapture={playButtonSound}
       initial={{ opacity: 0, y: -80 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
     >
-      <div className="
+      {navBackground?.video ? (
+        <video className="portfolio-navbar-background" src={navBackground.video} autoPlay muted loop playsInline style={{ opacity: navBackground.opacity }} />
+      ) : navBackground?.image ? (
+        <div className="portfolio-navbar-background" style={{ backgroundImage: `url("${navBackground.image}")`, opacity: navBackground.opacity }} />
+      ) : null}
+      <div className="portfolio-navbar-content
         max-w-[1200px] mx-auto
         flex justify-between items-center
         px-4 sm:px-6 lg:px-8
@@ -130,10 +154,6 @@ const Navbar = ({ onAdminOpen }) => {
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <li className="md:mr-4">
-                <ThemeToggle />
-              </li>
-
               {sections.map((link, index) => (
                 <motion.li
                   key={link}
@@ -150,6 +170,7 @@ const Navbar = ({ onAdminOpen }) => {
                       rounded-full
                       text-[15px] font-medium
                       transition-all duration-300
+                      ${getElementTextClass(navLinkStyle)}
                       
                       ${
                         active === link
@@ -161,11 +182,25 @@ const Navbar = ({ onAdminOpen }) => {
                           `
                       }
                     `}
+                    style={getElementTextStyle(navLinkStyle)}
                   >
-                    {link.charAt(0).toUpperCase() + link.slice(1)}
+                    {portfolio.site.navLabels?.[link] || link.charAt(0).toUpperCase() + link.slice(1)}
                   </button>
                 </motion.li>
               ))}
+              <motion.li className="w-full md:w-auto">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onResume?.();
+                  }}
+                  className={`w-full md:w-auto px-5 py-2 rounded-full text-[15px] font-medium transition-all duration-300 text-[#0F172A] dark:text-[#D4D4D8] hover:bg-[#DCFCE7] dark:hover:bg-[#1E1E2A] ${getElementTextClass(navLinkStyle)}`}
+                  style={getElementTextStyle(navLinkStyle)}
+                >
+                  {portfolio.resume.navLabel || "Resume"}
+                </button>
+              </motion.li>
             </motion.ul>
           )}
         </AnimatePresence>

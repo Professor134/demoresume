@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePortfolio } from "../data/PortfolioContext";
+import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 
 const fadeInVariant = {
   hidden: { opacity: 0, y: 40 },
@@ -14,7 +15,8 @@ const fadeInVariant = {
 };
 
 const Profile = () => {
-  const { about } = usePortfolio();
+  const { about, site } = usePortfolio();
+  const textStyles = site.sectionStyles.profile.elements;
   const [ref, inView] = useInView({ threshold: 0.25, triggerOnce: true });
   const [activePage, setActivePage] = useState("education");
   const isEducation = activePage === "education";
@@ -34,7 +36,8 @@ const Profile = () => {
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
             custom={0.1}
-            className="text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0F172A] dark:text-[#F5F3FF] leading-tight"
+            className={`text-3xl sm:text-4xl lg:text-[42px] font-bold text-[#0F172A] dark:text-[#F5F3FF] leading-tight ${getElementTextClass(textStyles.title)}`}
+            style={getElementTextStyle(textStyles.title)}
           >
             {about.title}
           </motion.h1>
@@ -43,7 +46,8 @@ const Profile = () => {
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
             custom={0.3}
-            className="text-2xl sm:text-3xl lg:text-[32px] font-semibold text-[#0F172A] dark:text-[#F5F3FF]"
+            className={`text-2xl sm:text-3xl lg:text-[32px] font-semibold text-[#0F172A] dark:text-[#F5F3FF] ${getElementTextClass(textStyles.heading)}`}
+            style={getElementTextStyle(textStyles.heading)}
           >
             {about.heading}
           </motion.div>
@@ -52,7 +56,8 @@ const Profile = () => {
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
             custom={0.5}
-            className="text-base sm:text-lg leading-relaxed text-[#334155] dark:text-[#D4D4D8] max-w-xl"
+            className={`text-base sm:text-lg leading-relaxed text-[#334155] dark:text-[#D4D4D8] max-w-xl ${getElementTextClass(textStyles.description)}`}
+            style={getElementTextStyle(textStyles.description)}
           >
             {about.description}
           </motion.p>
@@ -69,7 +74,8 @@ const Profile = () => {
                   type="button"
                   role="tab"
                   aria-selected={isEducation}
-                  className={isEducation ? "active" : ""}
+                  className={`${isEducation ? "active" : ""} ${getElementTextClass(textStyles.timelineTitle)}`}
+                  style={getElementTextStyle(textStyles.timelineTitle)}
                   onClick={() => flipPage("education")}
                 >
                   {about.educationTitle}
@@ -78,7 +84,8 @@ const Profile = () => {
                   type="button"
                   role="tab"
                   aria-selected={!isEducation}
-                  className={!isEducation ? "active" : ""}
+                  className={`${!isEducation ? "active" : ""} ${getElementTextClass(textStyles.timelineTitle)}`}
+                  style={getElementTextStyle(textStyles.timelineTitle)}
                   onClick={() => flipPage("experience")}
                 >
                   {about.experienceTitle}
@@ -100,12 +107,12 @@ const Profile = () => {
                       style: { transformOrigin: "left center", transformStyle: "preserve-3d" },
                     },
                     <>
-                      <h3>{pageTitle}</h3>
+                      <h3 className={getElementTextClass(textStyles.timelineTitle)} style={getElementTextStyle(textStyles.timelineTitle)}>{pageTitle}</h3>
                       <div className="profile-book-entries">
                         {entries.length ? entries.map((entry, index) => (
                           <div className="profile-book-entry" key={`${entry.period}-${index}`}>
-                            <span>{entry.period}</span>
-                            <p>{entry.detail}</p>
+                            <span className={getElementTextClass(textStyles.timelinePeriod)} style={getElementTextStyle(textStyles.timelinePeriod)}>{entry.period}</span>
+                            <p className={getElementTextClass(textStyles.timelineDetail)} style={getElementTextStyle(textStyles.timelineDetail)}>{entry.detail}</p>
                           </div>
                         )) : <p className="profile-book-empty">Add {activePage} details in the dashboard.</p>}
                       </div>
