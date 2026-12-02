@@ -16,6 +16,7 @@ const SkillShowcase = () => {
       {skills.map((skill, index) => (
         <div
           key={`${skill.name}-${index}`}
+          data-preview-element={`skill-${index}`}
           className="absolute"
           style={{ left: `${skill.x}%`, top: `${skill.y}%`, transform: "translate(-50%, -50%)" }}
         >

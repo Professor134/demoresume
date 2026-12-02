@@ -10,6 +10,7 @@ import {
 import { usePortfolio } from "../data/PortfolioContext";
 import PortfolioQrCode from "../components/PortfolioQrCode";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
+import { getResumeUrl } from "../utils/pageUrls";
 
 const socialIcons = {
   linkedin: FaLinkedin,
@@ -21,7 +22,7 @@ const socialIcons = {
 
 const Footer = () => {
   const portfolio = usePortfolio();
-  const { footer, contact, resume } = portfolio;
+  const { footer, contact, personal } = portfolio;
   const textStyles = portfolio.site.sectionStyles.footer.elements;
 
   return (
@@ -42,20 +43,20 @@ const Footer = () => {
 
           {/* Left Section */}
           <div className="flex-1 space-y-2 sm:space-y-3 text-sm sm:text-base">
-            <h3 className={`text-xl font-semibold ${getElementTextClass(textStyles.name)}`} style={getElementTextStyle(textStyles.name)}>{footer.name}</h3>
-            <p className={`text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.role)}`} style={getElementTextStyle(textStyles.role)}>{footer.role}</p>
-            <p className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>{footer.location}</p>
-            <p className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>
+            <h3 data-preview-element="name" className={`text-xl font-semibold ${getElementTextClass(textStyles.name)}`} style={getElementTextStyle(textStyles.name)}>{personal.name}</h3>
+            <p data-preview-element="role" className={`text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.role)}`} style={getElementTextStyle(textStyles.role)}>{personal.role}</p>
+            <p data-preview-element="details" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>{personal.address}</p>
+            <p data-preview-element="details" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>
               Email:{" "}
               <a
-                href={`mailto:${footer.email}`}
+                href={`mailto:${personal.email}`}
                 className={`underline text-[#16A34A] dark:text-[#A78BFA] hover:opacity-80 ${getElementTextClass(textStyles.details)}`}
                 style={getElementTextStyle(textStyles.details)}
               >
-                {footer.email}
+                {personal.email}
               </a>
             </p>
-            <p className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>Phone: {footer.phone}</p>
+            <p data-preview-element="details" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>Phone: {personal.phone}</p>
           </div>
 
           {/* Divider */}
@@ -64,21 +65,23 @@ const Footer = () => {
           {/* Right Section */}
           <div className="flex-1 flex flex-col items-center text-center space-y-3 sm:space-y-4">
             <img
+              data-preview-element="portrait"
               src={footer.portrait}
-              alt={footer.name}
+              alt={personal.name}
               className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover 
               border-2 border-[#16A34A] dark:border-[#7C3AED]
               shadow-md transition-transform duration-300 scale-100 hover:scale-105"
+              style={getElementTextStyle(textStyles.portrait)}
             />
-            <p className={`text-sm italic text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.quote)}`} style={getElementTextStyle(textStyles.quote)}>
+            <p data-preview-element="quote" className={`text-sm italic text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.quote)}`} style={getElementTextStyle(textStyles.quote)}>
               {`"${footer.quote}"`}
             </p>
-            <p className={`text-xs sm:text-sm text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.description)}`} style={getElementTextStyle(textStyles.description)}>
+            <p data-preview-element="description" className={`text-xs sm:text-sm text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.description)}`} style={getElementTextStyle(textStyles.description)}>
               {footer.description}
             </p>
             <div className="footer-portfolio-qr">
-              <PortfolioQrCode image={resume.qrImage} size={80} className="footer-portfolio-qr-image" />
-              <span>Scan to visit my portfolio</span>
+              <PortfolioQrCode value={getResumeUrl()} href={getResumeUrl()} image={portfolio.qrCodes?.resumeImage} size={80} className="footer-portfolio-qr-image" title="Open the resume page" />
+              <span>Scan to view my resume</span>
             </div>
           </div>
         </motion.div>
@@ -113,7 +116,7 @@ const Footer = () => {
 
         {/* Bottom Copyright */}
         <p className={`text-xs mt-8 text-[#64748B] dark:text-[#A1A1AA] text-center ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>
-          © {new Date().getFullYear()} {footer.name}. All rights reserved.
+          © {new Date().getFullYear()} {personal.name}. All rights reserved.
         </p>
 
       </div>

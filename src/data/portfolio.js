@@ -12,8 +12,6 @@ export const defaultPortfolio = {
     backgroundVideoScroll: true,
     backgroundMusic: "",
     introVideoSound: false,
-    themeSwitchRive: "/media/rive/dark_mode_lamp_switch.riv",
-    themeSwitchStateMachine: "State Machine 1",
     dashboardTheme: "light",
     dashboardAccent: "#15986b",
     sectionBackgrounds: {
@@ -86,10 +84,16 @@ export const defaultPortfolio = {
       buttonUrl: "",
     },
   },
-  hero: {
-    greeting: "Hi, I'm",
+  personal: {
     name: "Parth Chavan",
     role: "Full Stack Developer | Tech Explorer",
+    email: "parthchavan653@gmail.com",
+    phone: "+91 9145414488",
+    address: "Pune, India",
+    github: "https://github.com/Professor134",
+  },
+  hero: {
+    greeting: "Hi, I'm",
     greetingStyle: { fontSize: "", fontFamily: "", color: "" },
     nameStyle: { fontSize: "", fontFamily: "", color: "" },
     roleStyle: { fontSize: "", fontFamily: "", color: "" },
@@ -170,9 +174,6 @@ export const defaultPortfolio = {
   ],
   contact: {
     title: "Contact Form",
-    email: "parthchavan653@gmail.com",
-    phone: "+91 9145414488",
-    location: "Pune, India",
     socials: [
       {
         label: "Instagram",
@@ -189,20 +190,16 @@ export const defaultPortfolio = {
     ],
   },
   footer: {
-    name: "Parth Chavan",
-    role: "IT Developer & Designer",
-    location: "Based in Pune, India",
-    email: "parthchavan653@gmail.com",
-    phone: "+91 9145414488",
     portrait: "/media/images/ayo.png",
     quote: "Develop to Learn. Learn to Develop.",
     description: "Passionate about building impactful digital experiences.",
-    github: "https://github.com/Professor134",
   },
   resume: {
     summary: "",
-    qrImage: "",
-    navLabel: "Resume",
+  },
+  qrCodes: {
+    portfolioImage: "/media/images/portfolio_qrcode.svg",
+    resumeImage: "",
   },
   certificateSection: {
     eyebrow: "Check Out",
@@ -248,10 +245,48 @@ function migrateLegacyAssetPaths(value) {
 export function mergePortfolio(value) {
   if (!value || typeof value !== "object") return defaultPortfolio;
   const migratedValue = migrateLegacyAssetPaths(value);
-  const savedSite = migratedValue.site ?? {};
+  const savedSite = { ...(migratedValue.site ?? {}) };
+  delete savedSite.themeSwitchRive;
+  delete savedSite.themeSwitchStateMachine;
+  const savedPersonal = migratedValue.personal ?? {};
+  const personal = {
+    ...defaultPortfolio.personal,
+    ...savedPersonal,
+    name: savedPersonal.name ?? migratedValue.hero?.name ?? migratedValue.footer?.name ?? defaultPortfolio.personal.name,
+    role: savedPersonal.role ?? migratedValue.hero?.role ?? migratedValue.footer?.role ?? defaultPortfolio.personal.role,
+    email: savedPersonal.email ?? migratedValue.contact?.email ?? migratedValue.footer?.email ?? defaultPortfolio.personal.email,
+    phone: savedPersonal.phone ?? migratedValue.contact?.phone ?? migratedValue.footer?.phone ?? defaultPortfolio.personal.phone,
+    address: savedPersonal.address ?? migratedValue.contact?.location ?? migratedValue.footer?.location ?? defaultPortfolio.personal.address,
+    github: savedPersonal.github ?? migratedValue.footer?.github ?? defaultPortfolio.personal.github,
+  };
+  const hero = {
+    ...defaultPortfolio.hero,
+    ...migratedValue.hero,
+    greetingStyle: { ...defaultPortfolio.hero.greetingStyle, ...(migratedValue.hero?.greetingStyle ?? {}) },
+    nameStyle: { ...defaultPortfolio.hero.nameStyle, ...(migratedValue.hero?.nameStyle ?? {}) },
+    roleStyle: { ...defaultPortfolio.hero.roleStyle, ...(migratedValue.hero?.roleStyle ?? {}) },
+  };
+  delete hero.name;
+  delete hero.role;
+  const contact = { ...defaultPortfolio.contact, ...migratedValue.contact };
+  delete contact.email;
+  delete contact.phone;
+  delete contact.location;
+  const footer = { ...defaultPortfolio.footer, ...migratedValue.footer };
+  delete footer.name;
+  delete footer.role;
+  delete footer.location;
+  delete footer.email;
+  delete footer.phone;
+  delete footer.github;
+  const resume = { ...defaultPortfolio.resume, ...migratedValue.resume };
+  delete resume.qrImage;
+  delete resume.navLabel;
+  const savedQrCodes = migratedValue.qrCodes ?? {};
   const mergedPortfolio = {
     ...defaultPortfolio,
     ...migratedValue,
+    personal,
     site: {
       ...defaultPortfolio.site,
       ...savedSite,
@@ -276,17 +311,16 @@ export function mergePortfolio(value) {
       navLabels: { ...defaultPortfolio.site.navLabels, ...(savedSite.navLabels ?? {}) },
       themeColors: { ...defaultPortfolio.site.themeColors, ...(savedSite.themeColors ?? {}) },
     },
-    hero: {
-      ...defaultPortfolio.hero,
-      ...migratedValue.hero,
-      greetingStyle: { ...defaultPortfolio.hero.greetingStyle, ...(migratedValue.hero?.greetingStyle ?? {}) },
-      nameStyle: { ...defaultPortfolio.hero.nameStyle, ...(migratedValue.hero?.nameStyle ?? {}) },
-      roleStyle: { ...defaultPortfolio.hero.roleStyle, ...(migratedValue.hero?.roleStyle ?? {}) },
-    },
+    hero,
     about: { ...defaultPortfolio.about, ...migratedValue.about },
-    contact: { ...defaultPortfolio.contact, ...migratedValue.contact },
-    footer: { ...defaultPortfolio.footer, ...migratedValue.footer },
-    resume: { ...defaultPortfolio.resume, ...migratedValue.resume },
+    contact,
+    footer,
+    resume,
+    qrCodes: {
+      ...defaultPortfolio.qrCodes,
+      ...savedQrCodes,
+      portfolioImage: savedQrCodes.portfolioImage ?? migratedValue.resume?.qrImage ?? defaultPortfolio.qrCodes.portfolioImage,
+    },
     skills: (Array.isArray(migratedValue.skills) ? migratedValue.skills : defaultPortfolio.skills)
       .map((skill, index) => {
           const position = getDefaultSkillPosition(index);

@@ -4,6 +4,7 @@ import { faBars } from '@fortawesome/free-solid-svg-icons';
 import logo_l from "../assets/logo_l.png";
 import logo_d from "../assets/logo_d.png";
 import { motion, AnimatePresence } from "framer-motion";
+import { Moon, Sun } from "lucide-react";
 import { usePortfolio } from "../data/PortfolioContext";
 import { scrollToSection } from "../utils/scrollToSection";
 import { useLenis } from "lenis/react";
@@ -11,7 +12,7 @@ import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 
 const sections = ["home", "profile", "skills", "projects", "certificates", "contact"];
 
-const Navbar = ({ onAdminOpen, onResume }) => {
+const Navbar = ({ onAdminOpen, isDarkTheme, onThemeChange, preview = false }) => {
   const portfolio = usePortfolio();
   const lenis = useLenis();
   const navAppearance = portfolio.site.sectionStyles.navbar;
@@ -52,7 +53,7 @@ const Navbar = ({ onAdminOpen, onResume }) => {
 
   return (
     <motion.nav
-      className={`portfolio-navbar ${navAppearance?.textColor ? "has-section-text-color" : ""} ${navAppearance?.buttonColor ? "has-section-button-background" : ""} ${navAppearance?.buttonTextColor ? "has-section-button-text" : ""} ${navAppearance?.buttonBackgroundImage ? "has-section-button-image" : ""} fixed top-0 left-0 w-full z-50 bg-[#F9FEFB]/70 dark:bg-[#0B0B0F]/70 border-b border-[#D1FAE5] dark:border-[#2E2E3A] shadow-sm`}
+      className={`portfolio-navbar ${preview ? "relative top-auto left-auto" : "fixed top-0 left-0"} ${navAppearance?.textColor ? "has-section-text-color" : ""} ${navAppearance?.buttonColor || navAppearance?.buttonBackgroundImage || navAppearance?.buttonBorderRadius || navAppearance?.buttonOpacity !== 100 ? "has-section-button-background" : ""} ${navAppearance?.buttonTextColor ? "has-section-button-text" : ""} ${navAppearance?.buttonBackgroundImage ? "has-section-button-image" : ""} w-full z-50 bg-[#F9FEFB]/70 dark:bg-[#0B0B0F]/70 border-b border-[#D1FAE5] dark:border-[#2E2E3A] shadow-sm`}
       style={{
         backgroundColor: navAppearance?.backgroundColor
           ? `color-mix(in srgb, ${navAppearance.backgroundColor} ${navAppearance.backgroundOpacity ?? 100}%, transparent)`
@@ -68,7 +69,7 @@ const Navbar = ({ onAdminOpen, onResume }) => {
         "--section-button-radius": navAppearance?.buttonBorderRadius || undefined,
         "--section-button-opacity": (navAppearance?.buttonOpacity ?? 100) / 100,
       }}
-      onClickCapture={playButtonSound}
+      onClickCapture={preview ? undefined : playButtonSound}
       initial={{ opacity: 0, y: -80 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.8, ease: "easeOut" }}
@@ -87,6 +88,7 @@ const Navbar = ({ onAdminOpen, onResume }) => {
 
         {/* Logo */}
         <button
+          data-preview-element="link"
           type="button"
           aria-label="Portfolio logo. Double-click to open admin sign-in."
           onClick={() => handleScroll("home")}
@@ -163,6 +165,7 @@ const Navbar = ({ onAdminOpen, onResume }) => {
                   className="w-full md:w-auto"
                 >
                   <button
+                    data-preview-element="link"
                     onClick={() => handleScroll(link)}
                     className={`
                       w-full md:w-auto
@@ -191,14 +194,18 @@ const Navbar = ({ onAdminOpen, onResume }) => {
               <motion.li className="w-full md:w-auto">
                 <button
                   type="button"
+                  data-preview-element="link"
+                  aria-label={`Switch to ${isDarkTheme ? "light" : "dark"} theme`}
+                  aria-pressed={isDarkTheme}
                   onClick={() => {
                     setMenuOpen(false);
-                    onResume?.();
+                    onThemeChange(!isDarkTheme);
                   }}
-                  className={`w-full md:w-auto px-5 py-2 rounded-full text-[15px] font-medium transition-all duration-300 text-[#0F172A] dark:text-[#D4D4D8] hover:bg-[#DCFCE7] dark:hover:bg-[#1E1E2A] ${getElementTextClass(navLinkStyle)}`}
+                  className={`w-full md:w-auto px-5 py-2 rounded-full text-[15px] font-medium transition-all duration-300 inline-flex items-center justify-center gap-2 text-[#0F172A] dark:text-[#D4D4D8] hover:bg-[#DCFCE7] dark:hover:bg-[#1E1E2A] ${getElementTextClass(navLinkStyle)}`}
                   style={getElementTextStyle(navLinkStyle)}
                 >
-                  {portfolio.resume.navLabel || "Resume"}
+                  {isDarkTheme ? <Sun size={17} aria-hidden="true" /> : <Moon size={17} aria-hidden="true" />}
+                  {isDarkTheme ? "Light mode" : "Dark mode"}
                 </button>
               </motion.li>
             </motion.ul>

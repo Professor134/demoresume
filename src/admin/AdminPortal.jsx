@@ -1,4 +1,4 @@
-import { createElement, useEffect, useId, useRef, useState } from "react";
+import { createElement, useId, useRef, useState } from "react";
 import {
   Award,
   ArrowDownToLine,
@@ -16,18 +16,28 @@ import {
   LayoutDashboard,
   Link as LinkIcon,
   LogOut,
+  Moon,
   Palette,
   Plus,
   Save,
   Send,
   ShieldCheck,
+  Sun,
   Trash2,
   UserRound,
   Wrench,
 } from "lucide-react";
-import PcRive from "pc-rive";
 import { defaultPortfolio, getDefaultSkillPosition } from "../data/portfolio";
-import { getElementTextStyle } from "../utils/textStyles";
+import Navbar from "../components/Navbar";
+import PortfolioSection from "../components/PortfolioSection";
+import Hero from "../Hero/Hero";
+import Profile from "../Profile/Profilee";
+import SkillShowcase from "../Skill/SkillShowcase";
+import ProjectArea from "../Projectpage/ProjectArea";
+import CertificatesSection from "../Certificates/CertificatesSection";
+import Contact from "../components/Contact";
+import Footer from "../Hero/Footer";
+import ResumePage from "../Resume/ResumePage";
 import "./admin.css";
 
 const REPO_SETTINGS_KEY = "portfolio-github-settings";
@@ -38,6 +48,7 @@ const palette = ["#16a34a", "#7c3aed", "#2563eb", "#e11d48", "#d97706", "#0891b2
 
 const sections = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "personal", label: "Personal information", icon: UserRound },
   { id: "hero", label: "Home page", icon: UserRound },
   { id: "about", label: "About & timeline", icon: GraduationCap },
   { id: "skills", label: "Skills", icon: Wrench },
@@ -197,7 +208,7 @@ function MediaField({ label, value, onChange, kind, accept, defaultName }) {
 }
 
 function ImageField({ label, value, onChange, defaultName }) {
-  return <MediaField label={label} value={value} onChange={onChange} kind="image" accept="image/*" defaultName={defaultName} />;
+  return <MediaField label={label} value={value} onChange={onChange} kind="image" accept="image/*,.svg,image/svg+xml" defaultName={defaultName} />;
 }
 
 function VideoField({ label, value, onChange, hint = "", defaultName }) {
@@ -375,7 +386,6 @@ function SectionAppearanceEditor({ section, label, portfolio, onChange }) {
         defaultName={`/media/audio/${sectionName}-click.mp3`}
       />
       <SectionMediaEditor label={label} value={background} onChange={updateBackground} />
-      <LiveSectionPreview section={section} portfolio={portfolio} onChange={onChange} />
     </>
   );
 }
@@ -465,132 +475,57 @@ function SectionTextStyleEditor({ section, element, label, portfolio, onChange }
   );
 }
 
-function DraggablePreviewItem({ label, style = {}, selected, stageRef, onSelect, onChange, children }) {
-  const gestureRef = useRef(null);
-  const [draftLayout, setDraftLayout] = useState(style.layout ?? {});
-  const layout = draftLayout ?? {};
-
-  useEffect(() => {
-    setDraftLayout(style.layout ?? {});
-  }, [style.layout]);
-
-  const startGesture = (event) => {
-    if (event.button !== 0) return;
-    const resizing = event.target.closest(".admin-preview-resize-handle");
-    const currentLayout = style.layout ?? {};
-    gestureRef.current = {
-      mode: resizing ? "resize" : "move",
-      startX: event.clientX,
-      startY: event.clientY,
-      baseLayout: { ...currentLayout },
-      startLayout: {
-        x: Number(currentLayout.x) || 0,
-        y: Number(currentLayout.y) || 0,
-        width: Number(currentLayout.width) || 72,
-        height: Number(currentLayout.height) || 48,
-      },
-    };
-    onSelect();
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-
-  const moveGesture = (event) => {
-    const gesture = gestureRef.current;
-    const bounds = stageRef.current?.getBoundingClientRect();
-    if (!gesture || !bounds?.width || !bounds?.height) return;
-    const deltaX = event.clientX - gesture.startX;
-    const deltaY = event.clientY - gesture.startY;
-    setDraftLayout(gesture.mode === "resize"
-      ? {
-          ...gesture.baseLayout,
-          width: Math.min(100, Math.max(12, gesture.startLayout.width + (deltaX / bounds.width) * 100)),
-          height: Math.min(400, Math.max(36, gesture.startLayout.height + deltaY)),
-        }
-      : {
-          ...gesture.baseLayout,
-          x: Math.min(90, Math.max(-40, gesture.startLayout.x + (deltaX / bounds.width) * 100)),
-          y: Math.min(90, Math.max(-40, gesture.startLayout.y + (deltaY / bounds.height) * 100)),
-        });
-  };
-
-  const finishGesture = () => {
-    if (!gestureRef.current) return;
-    gestureRef.current = null;
-    onChange({ ...style, layout: draftLayout });
-  };
-
-  const itemStyle = {
-    ...getElementTextStyle(style),
-    position: "relative",
-    left: layout.x ? `${layout.x}%` : undefined,
-    top: layout.y ? `${layout.y}%` : undefined,
-    width: layout.width ? `${layout.width}%` : undefined,
-    minHeight: layout.height ? `${layout.height}px` : undefined,
-    outline: selected ? "2px solid #16a34a" : undefined,
-    outlineOffset: selected ? "3px" : undefined,
-    borderRadius: style.borderRadius || undefined,
-  };
-
-  return (
-    <div
-      className={`admin-preview-item${selected ? " selected" : ""}`}
-      style={itemStyle}
-      role="group"
-      aria-label={`Move or resize ${label}`}
-      tabIndex={0}
-      onPointerDown={startGesture}
-      onPointerMove={moveGesture}
-      onPointerUp={finishGesture}
-      onPointerCancel={finishGesture}
-      onKeyDown={(event) => {
-        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
-        event.preventDefault();
-        const distance = event.shiftKey ? 5 : 1;
-        const nextLayout = {
-          ...style.layout,
-          x: Math.min(90, Math.max(-40, (Number(style.layout?.x) || 0) + (event.key === "ArrowLeft" ? -distance : event.key === "ArrowRight" ? distance : 0))),
-          y: Math.min(90, Math.max(-40, (Number(style.layout?.y) || 0) + (event.key === "ArrowUp" ? -distance : event.key === "ArrowDown" ? distance : 0))),
-        };
-        onChange({ ...style, layout: nextLayout });
-      }}
-    >
-      {children}
-      {selected && <span className="admin-preview-resize-handle" aria-hidden="true" />}
-    </div>
-  );
-}
-
-function LiveSectionPreview({ section, portfolio, onChange }) {
+function SectionPreview({ section, portfolio, isDarkTheme, onThemeChange, onChange }) {
   const sectionName = ({ hero: "home", about: "profile" })[section] || section;
   const appearance = portfolio.site.sectionStyles[sectionName];
-  const textStyles = appearance.elements || {};
   const background = portfolio.site.sectionBackgrounds[sectionName];
-  const stageRef = useRef(null);
-  const [selectedElement, setSelectedElement] = useState("");
-  const previewStyle = {
-    backgroundColor: appearance.backgroundColor
-      ? `color-mix(in srgb, ${appearance.backgroundColor} ${appearance.backgroundOpacity ?? 100}%, transparent)`
-      : "#f8fafc",
-    color: appearance.textColor || "#172033",
-    fontFamily: appearance.fontFamily || "Inter, sans-serif",
-    fontSize: appearance.fontSize ? `${appearance.fontSize}px` : undefined,
-    border: appearance.borderWidth ? `${appearance.borderWidth}px solid ${appearance.borderColor || "currentColor"}` : undefined,
-    borderRadius: appearance.borderRadius || undefined,
-    "--section-button-color": appearance.buttonColor || undefined,
-    "--section-button-text-color": appearance.buttonTextColor || undefined,
-    "--section-button-image": appearance.buttonBackgroundImage ? `url("${appearance.buttonBackgroundImage}")` : undefined,
-    "--section-button-radius": appearance.buttonBorderRadius || undefined,
-    "--section-button-opacity": (appearance.buttonOpacity ?? 100) / 100,
+  const viewportRef = useRef(null);
+  const gestureRef = useRef(null);
+  const globalBackgroundStyle = {
+    backgroundColor: portfolio.site.backgroundColor
+      ? `color-mix(in srgb, ${portfolio.site.backgroundColor} ${portfolio.site.backgroundColorOpacity ?? 100}%, transparent)`
+      : undefined,
   };
-  const getStyle = (element) => {
+  const sectionClassName = {
+    hero: "pt-16 md:pt-24 pb-8",
+    about: "py-8 md:py-10",
+    skills: "py-3 md:py-4",
+    projects: "py-8 md:py-10",
+    certificates: "py-8 md:py-10",
+    contact: "py-8 md:py-10",
+    footer: "pt-8 pb-4",
+  }[section] || "";
+  const PreviewComponent = {
+    hero: Hero,
+    about: Profile,
+    skills: SkillShowcase,
+    projects: ProjectArea,
+    certificates: CertificatesSection,
+    contact: Contact,
+    footer: Footer,
+  }[section];
+  const getPreviewValue = (element) => {
+    if (section === "skills" && element.startsWith("skill-")) {
+      return portfolio.skills[Number(element.slice(6))] ?? {};
+    }
     if (section === "hero" && ["greeting", "name", "role"].includes(element)) {
       return portfolio.hero[`${element}Style`] ?? {};
     }
-    return textStyles[element] ?? {};
+    return appearance.elements?.[element] ?? {};
   };
-  const updateStyle = (element, nextStyle) => onChange((current) => {
+  const updatePreviewValue = (element, update) => onChange((current) => {
+    if (section === "skills" && element.startsWith("skill-")) {
+      const index = Number(element.slice(6));
+      return { ...current, skills: current.skills.map((skill, itemIndex) => itemIndex === index ? { ...skill, ...update(skill) } : skill) };
+    }
     if (section === "hero" && ["greeting", "name", "role"].includes(element)) {
-      return { ...current, hero: { ...current.hero, [`${element}Style`]: nextStyle } };
+      return {
+        ...current,
+        hero: {
+          ...current.hero,
+          [`${element}Style`]: { ...current.hero[`${element}Style`], ...update(current.hero[`${element}Style`] ?? {}) },
+        },
+      };
     }
     return {
       ...current,
@@ -600,52 +535,210 @@ function LiveSectionPreview({ section, portfolio, onChange }) {
           ...current.site.sectionStyles,
           [sectionName]: {
             ...current.site.sectionStyles[sectionName],
-            elements: { ...current.site.sectionStyles[sectionName].elements, [element]: nextStyle },
+            elements: {
+              ...current.site.sectionStyles[sectionName].elements,
+              [element]: { ...current.site.sectionStyles[sectionName].elements[element], ...update(current.site.sectionStyles[sectionName].elements[element] ?? {}) },
+            },
           },
         },
       },
     };
   });
-  const item = (element, label, content) => (
-    <DraggablePreviewItem
-      key={element}
-      label={label}
-      style={getStyle(element)}
-      selected={selectedElement === element}
-      stageRef={stageRef}
-      onSelect={() => setSelectedElement(element)}
-      onChange={(nextStyle) => updateStyle(element, nextStyle)}
-    >
-      <div>{content}</div>
-    </DraggablePreviewItem>
-  );
+  const startPreviewGesture = (event) => {
+    if (event.button !== 0 || !viewportRef.current) return;
+    const target = event.target.closest("[data-preview-element]");
+    if (!target || !viewportRef.current.contains(target)) return;
+    const element = target.dataset.previewElement;
+    const bounds = target.parentElement?.getBoundingClientRect();
+    const targetBounds = target.getBoundingClientRect();
+    const stageBounds = viewportRef.current.getBoundingClientRect();
+    const dragBounds = bounds?.width && bounds?.height ? bounds : stageBounds;
+    const value = getPreviewValue(element);
+    gestureRef.current = {
+      element,
+      target,
+      startX: event.clientX,
+      startY: event.clientY,
+      bounds: dragBounds,
+      targetWidth: targetBounds.width,
+      targetHeight: targetBounds.height,
+      startValue: {
+        ...value,
+        layout: value.layout ? { ...value.layout } : {},
+      },
+      resize: event.clientX >= targetBounds.right - 14 && event.clientY >= targetBounds.bottom - 14,
+      moved: false,
+      pending: null,
+    };
+    viewportRef.current.querySelectorAll("[data-preview-selected]").forEach((item) => {
+      item.removeAttribute("data-preview-selected");
+      if (item.dataset.previewPositionChanged !== undefined) {
+        item.style.position = item.dataset.previewPositionChanged;
+        delete item.dataset.previewPositionChanged;
+      }
+    });
+    target.dataset.previewSelected = "true";
+    target.tabIndex = 0;
+    if (window.getComputedStyle(target).position === "static") {
+      target.dataset.previewPositionChanged = target.style.position;
+      target.style.position = "relative";
+    }
+    viewportRef.current.setPointerCapture(event.pointerId);
+  };
+  const movePreviewGesture = (event) => {
+    const gesture = gestureRef.current;
+    if (!gesture) return;
+    const deltaX = event.clientX - gesture.startX;
+    const deltaY = event.clientY - gesture.startY;
+    if (!gesture.moved && Math.abs(deltaX) < 3 && Math.abs(deltaY) < 3) return;
+    gesture.moved = true;
+    event.preventDefault();
+    const skillIndex = gesture.element.startsWith("skill-") ? Number(gesture.element.slice(6)) : -1;
+    if (skillIndex >= 0) {
+      gesture.pending = gesture.resize
+        ? { size: Math.min(120, Math.max(36, (Number(gesture.startValue.size) || gesture.targetWidth) + deltaX)) }
+        : {
+            x: Math.round(Math.min(95, Math.max(5, (Number(gesture.startValue.x) || 0) + (deltaX / gesture.bounds.width) * 100))),
+            y: Math.round(Math.min(92, Math.max(8, (Number(gesture.startValue.y) || 0) + (deltaY / gesture.bounds.height) * 100))),
+          };
+      if (gesture.resize) {
+        const badge = gesture.target.firstElementChild;
+        if (badge) {
+          badge.style.width = `${gesture.pending.size}px`;
+          badge.style.height = `${gesture.pending.size}px`;
+        }
+      } else {
+        gesture.target.style.left = `${gesture.pending.x}%`;
+        gesture.target.style.top = `${gesture.pending.y}%`;
+      }
+      return;
+    }
+    const layout = gesture.startValue.layout ?? {};
+    gesture.pending = gesture.resize
+      ? {
+          layout: {
+            ...layout,
+            width: Math.min(100, Math.max(12, (Number(layout.width) || (gesture.targetWidth / gesture.bounds.width) * 100) + (deltaX / gesture.bounds.width) * 100)),
+            height: Math.min(400, Math.max(36, (Number(layout.height) || gesture.targetHeight) + deltaY)),
+          },
+        }
+      : {
+          layout: {
+            ...layout,
+            x: Math.min(90, Math.max(-40, (Number(layout.x) || 0) + (deltaX / gesture.bounds.width) * 100)),
+            y: Math.min(90, Math.max(-40, (Number(layout.y) || 0) + (deltaY / gesture.bounds.height) * 100)),
+          },
+        };
+    if (gesture.resize) {
+      gesture.target.style.width = `${gesture.pending.layout.width}%`;
+      gesture.target.style.minHeight = `${gesture.pending.layout.height}px`;
+    } else {
+      gesture.target.style.left = `${gesture.pending.layout.x}%`;
+      gesture.target.style.top = `${gesture.pending.layout.y}%`;
+    }
+  };
+  const finishPreviewGesture = () => {
+    const gesture = gestureRef.current;
+    if (gesture?.moved && gesture.pending) {
+      if (!gesture.element.startsWith("skill-")) delete gesture.target.dataset.previewPositionChanged;
+      updatePreviewValue(gesture.element, () => gesture.pending);
+    }
+    gestureRef.current = null;
+  };
+  const movePreviewWithKeyboard = (event) => {
+    const target = event.target.closest("[data-preview-element]");
+    if (!target || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+    event.preventDefault();
+    const element = target.dataset.previewElement;
+    const amount = event.shiftKey ? 5 : 1;
+    const deltaX = event.key === "ArrowLeft" ? -amount : event.key === "ArrowRight" ? amount : 0;
+    const deltaY = event.key === "ArrowUp" ? -amount : event.key === "ArrowDown" ? amount : 0;
+    if (element.startsWith("skill-")) {
+      updatePreviewValue(element, (skill) => ({
+        x: Math.min(95, Math.max(5, (Number(skill.x) || 0) + deltaX)),
+        y: Math.min(92, Math.max(8, (Number(skill.y) || 0) + deltaY)),
+      }));
+      return;
+    }
+    updatePreviewValue(element, (style) => ({
+      layout: {
+        ...style.layout,
+        x: Math.min(90, Math.max(-40, (Number(style.layout?.x) || 0) + deltaX)),
+        y: Math.min(90, Math.max(-40, (Number(style.layout?.y) || 0) + deltaY)),
+      },
+    }));
+  };
+  const preventPreviewNavigation = (event) => {
+    if (event.target.closest('button[aria-label^="Switch to"], [data-preview-interaction="safe"]')) return;
+    if (event.target.closest("a, button")) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  };
+  const preventPreviewSubmit = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
+
   return (
     <div className="admin-live-preview">
-      <div className="admin-list-heading"><strong>Live {section === "hero" ? "Home" : section} preview</strong><span>Select, drag, resize, or use arrow keys; edits are saved to this section.</span></div>
-      <div ref={stageRef} className="admin-preview-canvas" style={previewStyle}>
-        {background.video && <video src={background.video} muted autoPlay loop playsInline />}
-        {background.image && !background.video && <img className="admin-preview-background-image" src={background.image} alt="" />}
-        {section === "hero" && (
-          <div className="admin-preview-hero">
-            {portfolio.hero.image && item("image", "Home illustration", <img src={portfolio.hero.image} alt="" />)}
-            <div>
-              {item("greeting", "Greeting", <small>{portfolio.hero.greeting}</small>)}
-              {item("name", "Name", <h2>{portfolio.hero.name}</h2>)}
-              {item("role", "Role", <strong>{portfolio.hero.role}</strong>)}
-              {item("description", "Introduction", <p>{portfolio.hero.descriptions[0]}</p>)}
-              {item("primaryButton", "Primary button", <button type="button">{portfolio.hero.primaryButton}</button>)}
-              {item("secondaryButton", "Secondary button", <button type="button">{portfolio.hero.secondaryButton}</button>)}
-            </div>
-          </div>
+      <div className="admin-list-heading">
+        <strong>Section preview</strong>
+        <span>Website-rendered section. Drag to move, use the lower corner to resize, or focus and use arrow keys.</span>
+      </div>
+      <div
+        ref={viewportRef}
+        className={`admin-preview-viewport${isDarkTheme ? " dark" : ""}`}
+        data-preview-section={section}
+        style={globalBackgroundStyle}
+        onPointerDownCapture={startPreviewGesture}
+        onPointerMoveCapture={movePreviewGesture}
+        onPointerUpCapture={finishPreviewGesture}
+        onPointerCancelCapture={finishPreviewGesture}
+        onKeyDownCapture={movePreviewWithKeyboard}
+        onClickCapture={preventPreviewNavigation}
+        onSubmitCapture={preventPreviewSubmit}
+      >
+        {portfolio.site.backgroundVideo && (
+          <video
+            className="admin-preview-global-background"
+            src={portfolio.site.backgroundVideo}
+            autoPlay
+            muted
+            loop
+            playsInline
+            aria-hidden="true"
+            style={{ opacity: portfolio.site.backgroundVideoOpacity ?? 0.18 }}
+          />
         )}
-        {section === "about" && <>{item("title", "Section title", <h2>{portfolio.about.title}</h2>)}{item("heading", "About heading", <h3>{portfolio.about.heading}</h3>)}{item("description", "Biography", <p>{portfolio.about.description}</p>)}{item("timelineTitle", "Timeline headings", <small>{portfolio.about.educationTitle} · {portfolio.about.education.length} entries</small>)}</>}
-        {section === "skills" && <>{item("heading", "Skills heading", <h2>Skills</h2>)}{item("skills", "Skill badges", <div className="admin-preview-skill-list">{portfolio.skills.slice(0, 9).map((skill, index) => <span key={`${skill.name}-${index}`}>{skill.image && <img src={skill.image} alt="" />}{skill.name}</span>)}</div>)}</>}
-        {section === "projects" && <>{item("heading", "Projects heading", <h2>{portfolio.site.projectsTitle}</h2>)}{item("intro", "Projects introduction", <p>{portfolio.site.projectsDescription}</p>)}{item("projectName", "Project cards", <div className="admin-preview-project-list">{portfolio.projects.slice(0, 3).map((project, index) => <span key={`${project.name}-${index}`}>{project.bgImage && <img src={project.bgImage} alt="" />}<b>{project.name}</b></span>)}</div>)}</>}
-        {section === "certificates" && <>{item("heading", "Certificate heading", <h2>{portfolio.certificateSection.title}</h2>)}{item("intro", "Certificate introduction", <p>{portfolio.certificateSection.description}</p>)}{item("certificateName", "Certificate cards", <div className="admin-preview-project-list">{portfolio.certificates.slice(0, 3).map((certificate, index) => <span key={`${certificate.name}-${index}`}>{certificate.image && <img src={certificate.image} alt="" />}<b>{certificate.name || "Certificate title"}</b><small>{certificate.issuer}</small></span>)}</div>)}</>}
-        {section === "contact" && <>{item("title", "Contact heading", <h2>{portfolio.contact.title}</h2>)}{item("formFields", "Contact details", <p>{portfolio.contact.email} · {portfolio.contact.phone}</p>)}{item("socialLabel", "Social links", <small>{portfolio.contact.socials.length} social links</small>)}</>}
-        {section === "footer" && <>{item("name", "Footer name", <h2>{portfolio.footer.name}</h2>)}{item("role", "Footer role", <p>{portfolio.footer.role}</p>)}{item("quote", "Footer quote", <small>{portfolio.footer.quote}</small>)}</>}
-        {section === "resume" && <>{item("name", "Resume name", <h2>{portfolio.hero.name}</h2>)}{item("body", "Resume content", <><p>{portfolio.hero.role}</p><small>Skills: {portfolio.skills.filter((skill) => skill.includeInResume !== false).slice(0, 5).map((skill) => skill.name).join(" · ")}</small></>)}<div className="admin-preview-resume-qr">{portfolio.resume.qrImage ? <img src={portfolio.resume.qrImage} alt="Resume QR preview" /> : <small>Portfolio QR code</small>}</div></>}
-        {section === "navbar" && item("link", "Navigation", <div className="admin-preview-navbar"><b>{portfolio.site.title}</b><span>{Object.values(portfolio.site.navLabels).join(" / ")} / {portfolio.resume.navLabel}</span></div>)}
+        {portfolio.site.backgroundImage && !portfolio.site.backgroundVideo && (
+          <div
+            className="admin-preview-global-background admin-preview-global-background-image"
+            style={{ backgroundImage: `url("${portfolio.site.backgroundImage}")` }}
+            aria-hidden="true"
+          />
+        )}
+        {section === "navbar" ? (
+          <Navbar
+            preview
+            onAdminOpen={() => {}}
+            isDarkTheme={isDarkTheme}
+            onThemeChange={onThemeChange}
+          />
+        ) : section === "resume" ? (
+          <ResumePage onReturn={() => {}} />
+        ) : PreviewComponent ? (
+          <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <PortfolioSection
+              background={background}
+              appearance={appearance}
+              className={sectionClassName}
+              playButtonSound={false}
+            >
+              <PreviewComponent />
+            </PortfolioSection>
+          </main>
+        ) : null}
       </div>
     </div>
   );
@@ -872,21 +965,10 @@ function SkillImageControl({ value, onChange, index }) {
         value={value?.startsWith("data:") ? "Uploaded image — saved on publish" : value ?? ""}
         onChange={(event) => onChange(event.target.value)}
       />
-      <label className="admin-upload-button">Upload<input type="file" accept="image/*" onChange={upload} /></label>
+      <label className="admin-upload-button">Upload      <input type="file" accept="image/*,.svg,image/svg+xml" onChange={upload} /></label>
       {error && <small className="admin-error">{error}</small>}
     </div>
   );
-}
-
-function getSkillPositions(skills) {
-  return skills.map((skill, index) => {
-    const position = getDefaultSkillPosition(index);
-    return {
-      x: Number.isFinite(skill.x) ? Math.min(95, Math.max(5, skill.x)) : position.x,
-      y: Number.isFinite(skill.y) ? Math.min(92, Math.max(8, skill.y)) : position.y,
-      size: Number.isFinite(skill.size) ? Math.min(120, Math.max(36, skill.size)) : undefined,
-    };
-  });
 }
 
 function SkillsEditor({ items, onChange }) {
@@ -948,119 +1030,6 @@ function SkillsEditor({ items, onChange }) {
       <button type="button" className="admin-secondary-button" onClick={() => onChange([...skills, { name: "", image: "", percent: 50, ...getDefaultSkillPosition(skills.length) }])}>
         <Plus size={16} /> Add skill
       </button>
-    </div>
-  );
-}
-
-function SkillPositionEditor({ skills, onChange }) {
-  const canvasRef = useRef(null);
-  const draggingRef = useRef(null);
-  const [draggingIndex, setDraggingIndex] = useState(null);
-  const [positions, setPositions] = useState(() => getSkillPositions(skills));
-  const positionsRef = useRef(positions);
-
-  useEffect(() => {
-    if (draggingRef.current !== null) return;
-    const nextPositions = getSkillPositions(skills);
-    positionsRef.current = nextPositions;
-    setPositions(nextPositions);
-  }, [skills]);
-
-  const updatePosition = (event) => {
-    const dragging = draggingRef.current;
-    const canvas = canvasRef.current;
-    if (dragging === null || !canvas) return;
-    const bounds = canvas.getBoundingClientRect();
-    const next = positionsRef.current.map((position, positionIndex) => {
-      if (positionIndex !== dragging.index) return position;
-      if (dragging.mode === "resize") {
-        return {
-          ...position,
-          size: Math.min(120, Math.max(36, dragging.startSize + event.clientX - dragging.startX)),
-        };
-      }
-      return {
-        x: Math.round(Math.min(95, Math.max(5, ((event.clientX - bounds.left) / bounds.width) * 100))),
-        y: Math.round(Math.min(92, Math.max(8, ((event.clientY - bounds.top) / bounds.height) * 100))),
-      };
-    });
-    positionsRef.current = next;
-    setPositions(next);
-  };
-
-  const finishPosition = () => {
-    if (draggingRef.current === null) return;
-    const nextPositions = positionsRef.current;
-    draggingRef.current = null;
-    setDraggingIndex(null);
-    onChange((current) => ({
-      ...current,
-      skills: current.skills.map((skill, index) => ({ ...skill, ...(nextPositions[index] ?? {}) })),
-    }));
-  };
-
-  return (
-    <div className="admin-skill-position-editor">
-      <div className="admin-list-heading">
-        <strong>Section preview</strong>
-        <span>Drag the icons to reposition them. Changes save when you release.</span>
-      </div>
-      <div
-        ref={canvasRef}
-        className="admin-skill-canvas"
-        onPointerMove={updatePosition}
-        onPointerUp={finishPosition}
-        onPointerCancel={finishPosition}
-      >
-        <PcRive src="/media/rive/parallax_hero.riv" stateMachines="MainStateMachine" autoplay={true} className="admin-skill-rive" />
-        {skills.map((skill, index) => {
-          const position = positions[index] ?? { x: 50, y: 50 };
-          return (
-            <button
-              type="button"
-              key={`${skill.name}-${index}`}
-              className={`admin-preview-skill${draggingIndex === index ? " dragging" : ""}`}
-              aria-label={`Drag ${skill.name || `skill ${index + 1}`} to reposition`}
-              title={`${skill.name} · X ${position.x}% · Y ${position.y}%`}
-              style={{
-                left: `${position.x}%`,
-                top: `${position.y}%`,
-                width: position.size ? `${position.size}px` : undefined,
-                height: position.size ? `${position.size}px` : undefined,
-                opacity: skill.opacity === undefined ? undefined : skill.opacity / 100,
-                backgroundColor: skill.backgroundColor || undefined,
-                borderRadius: skill.borderRadius || undefined,
-              }}
-              onPointerDown={(event) => {
-                event.preventDefault();
-                draggingRef.current = { index, mode: "move" };
-                setDraggingIndex(index);
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-            >
-              {skill.image
-                ? <img src={skill.image} alt="" draggable="false" />
-                : <span>{skill.name?.slice(0, 2) || "?"}</span>}
-              <span
-                className="admin-preview-skill-resize"
-                title="Drag to resize"
-                onPointerDown={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  draggingRef.current = {
-                    index,
-                    mode: "resize",
-                    startX: event.clientX,
-                    startSize: position.size ?? 54,
-                  };
-                  setDraggingIndex(index);
-                  event.currentTarget.parentElement.setPointerCapture(event.pointerId);
-                }}
-              />
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -1140,7 +1109,11 @@ function collectEmbeddedMedia(portfolio) {
       const fieldPath = path.join(".");
       const fieldName = path.map((part) => String(part).replace(/([a-z])([A-Z])/g, "$1-$2").replace(/[^a-zA-Z0-9-]/g, "-")).join("-");
       const category = getMediaCategory(fieldPath, mime);
-      const filePath = `public/media/${category}/${fieldName}.${getMediaExtension(mime)}`;
+      const qrFilename = {
+        "qrCodes.portfolioImage": "portfolio_qrcode",
+        "qrCodes.resumeImage": "resume_qrcode",
+      }[fieldPath];
+      const filePath = `public/media/${category}/${qrFilename || fieldName}.${getMediaExtension(mime)}`;
       const publicPath = `/${filePath.slice("public/".length)}`;
       let target = result;
       path.slice(0, -1).forEach((part) => { target = target[part]; });
@@ -1163,7 +1136,7 @@ function githubContentsUrl(owner, repo, path) {
   return `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
 }
 
-export default function AdminPortal({ portfolio, onChange, onClose, draftError, hasLocalDraft }) {
+export default function AdminPortal({ portfolio, onChange, onClose, draftError, hasLocalDraft, isDarkTheme, onThemeChange }) {
   const [credentials, setCredentials] = useState(() => {
     try {
       return { owner: "Professor134", repo: "demoresume", branch: "main", ...JSON.parse(localStorage.getItem(REPO_SETTINGS_KEY) || "{}") };
@@ -1213,16 +1186,33 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
     setBusy(true);
     setError("");
     setNotice("");
+    let targetBranch = "";
+    let branchCreated = false;
     try {
       const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
       const apiUrl = githubContentsUrl(credentials.owner, credentials.repo, "public/portfolio.json");
-      const branchUrl = `https://api.github.com/repos/${encodeURIComponent(credentials.owner)}/${encodeURIComponent(credentials.repo)}/branches/${encodeURIComponent(credentials.branch)}`;
-      const branchResponse = await fetch(branchUrl, { headers });
-      if (!branchResponse.ok) {
-        throw new Error(branchResponse.status === 404
-          ? `Branch "${credentials.branch}" was not found in this repository.`
-          : `Could not verify branch "${credentials.branch}" (${branchResponse.status}).`);
+      const baseBranch = credentials.branch.trim();
+      if (!baseBranch) throw new Error("Enter a base branch before publishing.");
+      const repoApiUrl = `https://api.github.com/repos/${encodeURIComponent(credentials.owner)}/${encodeURIComponent(credentials.repo)}`;
+      const baseResponse = await fetch(`${repoApiUrl}/branches/${encodeURIComponent(baseBranch)}`, { headers });
+      if (!baseResponse.ok) {
+        throw new Error(baseResponse.status === 404
+          ? `Base branch "${baseBranch}" was not found in this repository.`
+          : `Could not verify base branch "${baseBranch}" (${baseResponse.status}).`);
       }
+      const baseBranchInfo = await baseResponse.json();
+      targetBranch = `portfolio-update-${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z").toLowerCase()}-${Math.random().toString(36).slice(2, 8)}`;
+      const createBranchResponse = await fetch(`${repoApiUrl}/git/refs`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ ref: `refs/heads/${targetBranch}`, sha: baseBranchInfo.commit.sha }),
+      });
+      if (!createBranchResponse.ok) {
+        const result = await createBranchResponse.json().catch(() => ({}));
+        throw new Error(result.message || `GitHub could not create publishing branch "${targetBranch}" (${createBranchResponse.status}).`);
+      }
+      branchCreated = true;
+      setNotice(`Created branch "${targetBranch}" from "${baseBranch}". Publishing changes there...`);
 
       const { portfolio: publishablePortfolio, uploads } = collectEmbeddedMedia(portfolio);
       const message = commitMessage.trim() || "Update portfolio from admin dashboard";
@@ -1230,7 +1220,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         const upload = uploads[index];
         setNotice(`Uploading media ${index + 1} of ${uploads.length}...`);
         const mediaUrl = githubContentsUrl(credentials.owner, credentials.repo, upload.path);
-        const existing = await fetch(`${mediaUrl}?ref=${encodeURIComponent(credentials.branch)}`, { headers });
+        const existing = await fetch(`${mediaUrl}?ref=${encodeURIComponent(targetBranch)}`, { headers });
         let mediaSha;
         if (existing.ok) {
           mediaSha = (await existing.json()).sha;
@@ -1240,7 +1230,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         const mediaUpdate = {
           message: `${message} (media)`,
           content: upload.content,
-          branch: credentials.branch,
+          branch: targetBranch,
         };
         if (mediaSha) mediaUpdate.sha = mediaSha;
         const mediaResponse = await fetch(mediaUrl, {
@@ -1254,7 +1244,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         }
       }
 
-      const current = await fetch(`${apiUrl}?ref=${encodeURIComponent(credentials.branch)}`, { headers });
+      const current = await fetch(`${apiUrl}?ref=${encodeURIComponent(targetBranch)}`, { headers });
       let sha;
       if (current.ok) {
         const file = await current.json();
@@ -1266,7 +1256,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
       const update = {
         message,
         content: encodeBase64(`${JSON.stringify(publishablePortfolio, null, 2)}\n`),
-        branch: credentials.branch,
+        branch: targetBranch,
       };
       if (sha) update.sha = sha;
       const response = await fetch(apiUrl, {
@@ -1279,9 +1269,13 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         throw new Error(result.message || `GitHub could not save the content (${response.status}).`);
       }
       onChange(() => publishablePortfolio);
-      setNotice(`Published! GitHub saved the portfolio${uploads.length ? ` and ${uploads.length} media file${uploads.length === 1 ? "" : "s"}` : ""}. Your hosting provider will deploy the update.`);
+      setNotice(`Published on "${targetBranch}" from "${baseBranch}"! GitHub saved the portfolio${uploads.length ? ` and ${uploads.length} media file${uploads.length === 1 ? "" : "s"}` : ""}. Review and merge this branch to deploy the update.`);
     } catch (requestError) {
-      setError(requestError.message || "Publishing failed. Your local draft is still saved in this browser.");
+      const failure = requestError.message || "Publishing failed. Your local draft is still saved in this browser.";
+      const branchStatus = branchCreated
+        ? ` No writes were made to base branch "${credentials.branch}"; inspect "${targetBranch}" for any partial upload.`
+        : "";
+      setError(`${failure}${branchStatus}`);
     } finally {
       setBusy(false);
     }
@@ -1299,14 +1293,27 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
 
   const renderSection = () => {
     switch (activeSection) {
+      case "personal":
+        return (
+          <>
+            <SectionHeading title="Personal information" description="Edit your identity and contact details once. They are shared across the home page, contact section, footer, project link and resume." />
+            <div className="admin-grid two">
+              <Field label="Full name" value={portfolio.personal.name} onChange={(value) => change("personal", "name", value)} />
+              <Field label="Professional title" value={portfolio.personal.role} onChange={(value) => change("personal", "role", value)} />
+              <Field label="Email" value={portfolio.personal.email} onChange={(value) => change("personal", "email", value)} type="email" />
+              <Field label="Phone" value={portfolio.personal.phone} onChange={(value) => change("personal", "phone", value)} />
+              <Field label="Address / location" value={portfolio.personal.address} onChange={(value) => change("personal", "address", value)} />
+              <Field label="GitHub profile URL" value={portfolio.personal.github} onChange={(value) => change("personal", "github", value)} type="url" />
+            </div>
+          </>
+        );
       case "hero":
         return (
           <>
             <SectionHeading title="Home page" description="Update the introduction visitors see first." />
+            <SectionPreview section="hero" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <div className="admin-grid two">
               <Field label="Greeting" value={portfolio.hero.greeting} onChange={(value) => change("hero", "greeting", value)} />
-              <Field label="Name" value={portfolio.hero.name} onChange={(value) => change("hero", "name", value)} />
-              <Field label="Role or tagline" value={portfolio.hero.role} onChange={(value) => change("hero", "role", value)} />
               <Field label="Primary button" value={portfolio.hero.primaryButton} onChange={(value) => change("hero", "primaryButton", value)} />
               <Field label="Secondary button" value={portfolio.hero.secondaryButton} onChange={(value) => change("hero", "secondaryButton", value)} />
             </div>
@@ -1326,6 +1333,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         return (
           <>
             <SectionHeading title="About & timeline" description="Edit your biography, education and work experience." />
+            <SectionPreview section="about" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <div className="admin-grid two">
               <Field label="Section title" value={portfolio.about.title} onChange={(value) => change("about", "title", value)} />
               <Field label="About heading" value={portfolio.about.heading} onChange={(value) => change("about", "heading", value)} />
@@ -1347,8 +1355,8 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
       case "skills":
         return (
           <>
-            <SectionHeading title="Skills" description="Arrange floating skill badges, set exact X/Y positions, or drag them in the live section preview." />
-            <SkillPositionEditor skills={portfolio.skills} onChange={onChange} />
+            <SectionHeading title="Skills" description="Preview the exact portfolio skill section, then edit its badges and their positions." />
+            <SectionPreview section="skills" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <SkillsEditor
               items={portfolio.skills}
               onChange={(skills) => onChange((current) => ({ ...current, skills }))}
@@ -1360,11 +1368,12 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         return (
           <>
             <SectionHeading title="Projects" description="Manage every project card, image, technology tag and destination link." />
+            <SectionPreview section="projects" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <div className="admin-grid two">
               <Field label="Projects heading" value={portfolio.site.projectsTitle} onChange={(value) => change("site", "projectsTitle", value)} />
               <Field label="Projects introduction" value={portfolio.site.projectsDescription} onChange={(value) => change("site", "projectsDescription", value)} />
               <Field label="GitHub button label" value={portfolio.site.githubButtonLabel} onChange={(value) => change("site", "githubButtonLabel", value)} />
-              <Field label="GitHub button URL" value={portfolio.footer.github} onChange={(value) => change("footer", "github", value)} type="url" />
+              <Field label="GitHub button URL" value={portfolio.personal.github} onChange={(value) => change("personal", "github", value)} type="url" />
             </div>
             <ProjectEditor items={portfolio.projects} onChange={(value) => onChange((current) => ({ ...current, projects: value }))} />
             <SectionTextStyleEditor section="projects" element="heading" label="Projects heading" portfolio={portfolio} onChange={onChange} />
@@ -1372,6 +1381,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
             <SectionTextStyleEditor section="projects" element="projectName" label="Project names" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="projects" element="projectDescription" label="Project descriptions" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="projects" element="projectTags" label="Project tags" portfolio={portfolio} onChange={onChange} />
+            <SectionTextStyleEditor section="projects" element="projectCard" label="Project cards" portfolio={portfolio} onChange={onChange} />
             <SectionAppearanceEditor section="projects" label="Projects" portfolio={portfolio} onChange={onChange} />
           </>
         );
@@ -1379,6 +1389,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         return (
           <>
             <SectionHeading title="Certificates" description="Add certificates, upload their artwork and arrange the horizontally scrolling portfolio gallery." />
+            <SectionPreview section="certificates" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <div className="admin-grid two">
               <Field label="Eyebrow" value={portfolio.certificateSection.eyebrow} onChange={(value) => change("certificateSection", "eyebrow", value)} />
               <Field label="Section heading" value={portfolio.certificateSection.title} onChange={(value) => change("certificateSection", "title", value)} />
@@ -1392,6 +1403,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
             />
             <SectionTextStyleEditor section="certificates" element="heading" label="Certificate heading" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="certificates" element="intro" label="Certificate introduction" portfolio={portfolio} onChange={onChange} />
+            <SectionTextStyleEditor section="certificates" element="eyebrow" label="Certificate eyebrow" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="certificates" element="certificateName" label="Certificate names" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="certificates" element="issuer" label="Issuing organizations" portfolio={portfolio} onChange={onChange} />
             <SectionAppearanceEditor section="certificates" label="Certificates" portfolio={portfolio} onChange={onChange} />
@@ -1401,31 +1413,26 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         return (
           <>
             <SectionHeading title="Contact" description="Edit the contact details, social destinations and contact form." />
+            <SectionPreview section="contact" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <div className="admin-grid two">
               <Field label="Contact form title" value={portfolio.contact.title} onChange={(value) => change("contact", "title", value)} />
-              <Field label="Contact email" value={portfolio.contact.email} onChange={(value) => change("contact", "email", value)} type="email" />
-              <Field label="Phone" value={portfolio.contact.phone} onChange={(value) => change("contact", "phone", value)} />
-              <Field label="Location" value={portfolio.contact.location} onChange={(value) => change("contact", "location", value)} />
             </div>
             <SocialEditor items={portfolio.contact.socials} onChange={(value) => change("contact", "socials", value)} />
             <SectionTextStyleEditor section="contact" element="title" label="Contact form title" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="contact" element="formFields" label="Contact form fields" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="contact" element="status" label="Contact form status" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="contact" element="socialLabel" label="Social link labels" portfolio={portfolio} onChange={onChange} />
+            <SectionTextStyleEditor section="contact" element="submitButton" label="Contact form button" portfolio={portfolio} onChange={onChange} />
+            <SectionTextStyleEditor section="contact" element="socialIcon" label="Social icon cards" portfolio={portfolio} onChange={onChange} />
             <SectionAppearanceEditor section="contact" label="Contact" portfolio={portfolio} onChange={onChange} />
           </>
         );
       case "footer":
         return (
           <>
-            <SectionHeading title="Footer" description="Edit the closing portfolio section and footer contact details." />
+            <SectionHeading title="Footer" description="Edit the closing message and portrait. Shared contact information is managed in Personal information." />
+            <SectionPreview section="footer" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <div className="admin-grid two">
-              <Field label="Footer name" value={portfolio.footer.name} onChange={(value) => change("footer", "name", value)} />
-              <Field label="Footer role" value={portfolio.footer.role} onChange={(value) => change("footer", "role", value)} />
-              <Field label="Footer location" value={portfolio.footer.location} onChange={(value) => change("footer", "location", value)} />
-              <Field label="Footer email" value={portfolio.footer.email} onChange={(value) => change("footer", "email", value)} type="email" />
-              <Field label="Footer phone" value={portfolio.footer.phone} onChange={(value) => change("footer", "phone", value)} />
-              <Field label="Footer GitHub URL" value={portfolio.footer.github} onChange={(value) => change("footer", "github", value)} type="url" />
               <Field label="Footer quote" value={portfolio.footer.quote} onChange={(value) => change("footer", "quote", value)} />
               <Field label="Footer short bio" value={portfolio.footer.description} onChange={(value) => change("footer", "description", value)} />
             </div>
@@ -1433,6 +1440,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
             <SectionTextStyleEditor section="footer" element="name" label="Footer name" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="footer" element="role" label="Footer role" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="footer" element="details" label="Footer contact details" portfolio={portfolio} onChange={onChange} />
+            <SectionTextStyleEditor section="footer" element="portrait" label="Footer portrait" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="footer" element="quote" label="Footer quote" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="footer" element="description" label="Footer description" portfolio={portfolio} onChange={onChange} />
             <SectionAppearanceEditor section="footer" label="Footer" portfolio={portfolio} onChange={onChange} />
@@ -1442,12 +1450,12 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         return (
           <>
             <SectionHeading title="Navigation" description="Edit the navigation labels and preview the responsive website header." />
+            <SectionPreview section="navbar" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <div className="admin-grid two">
               {Object.entries(portfolio.site.navLabels).map(([key, value]) => (
                 <Field key={key} label={`${key.charAt(0).toUpperCase() + key.slice(1)} link label`} value={value} onChange={(next) => change("site", "navLabels", { ...portfolio.site.navLabels, [key]: next })} />
               ))}
             </div>
-            <Field label="Resume button label" value={portfolio.resume.navLabel || "Resume"} onChange={(value) => change("resume", "navLabel", value)} />
             <SectionTextStyleEditor section="navbar" element="link" label="Navigation link labels" portfolio={portfolio} onChange={onChange} />
             <SectionAppearanceEditor section="navbar" label="Navigation" portfolio={portfolio} onChange={onChange} />
           </>
@@ -1456,9 +1464,13 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         return (
           <>
             <SectionHeading title="Resume" description="The resume page uses your portfolio details in a concise, ATS-friendly layout. Download PDF opens the browser's print-to-PDF dialog." />
+            <SectionPreview section="resume" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
             <Field label="Professional summary" value={portfolio.resume.summary} onChange={(value) => change("resume", "summary", value)} multiline />
-            <ImageField label="Custom portfolio QR image (optional)" value={portfolio.resume.qrImage} defaultName="/media/images/portfolio-qr.png" onChange={(value) => change("resume", "qrImage", value)} />
-            <small className="admin-qr-hint">A portfolio QR is generated automatically. Upload an image here only if you want to use your own QR artwork on the portfolio and resume.</small>
+            <div className="admin-grid two">
+              <ImageField label="Portfolio QR SVG or image" value={portfolio.qrCodes?.portfolioImage} defaultName="/media/images/portfolio_qrcode.svg" onChange={(value) => change("qrCodes", "portfolioImage", value)} />
+              <ImageField label="Resume QR SVG or image" value={portfolio.qrCodes?.resumeImage} defaultName="/media/images/resume_qrcode.svg" onChange={(value) => change("qrCodes", "resumeImage", value)} />
+            </div>
+            <small className="admin-qr-hint">Upload SVG QR artwork for each destination. If a custom image is not set, a QR is generated automatically. Uploaded SVGs are saved as portfolio_qrcode.svg or resume_qrcode.svg.</small>
             <SectionTextStyleEditor section="resume" element="name" label="Resume name" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="resume" element="sectionHeading" label="Resume section headings" portfolio={portfolio} onChange={onChange} />
             <SectionTextStyleEditor section="resume" element="body" label="Resume body text" portfolio={portfolio} onChange={onChange} />
@@ -1483,7 +1495,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         });
         return (
           <>
-            <SectionHeading title="Brand & design" description="Set site-wide branding, themes, music, intro media and Rive animations." />
+            <SectionHeading title="Brand & design" description="Set site-wide branding, themes, music, intro media and section Rive animations." />
             <Field label="Website title" value={portfolio.site.title} onChange={(value) => change("site", "title", value)} />
             <div className="admin-grid two">
               <ImageField label="Light-mode logo" value={portfolio.site.logoLight} defaultName="/media/images/logo-light.png" onChange={(value) => change("site", "logoLight", value)} />
@@ -1523,13 +1535,18 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
             <div className="admin-divider" />
             <SectionHeading title="Dashboard appearance" description="Choose the dashboard color theme and accent. These settings only affect the control room." />
             <div className="admin-grid two">
-              <label className="admin-field">
+              <div className="admin-field">
                 <span>Dashboard theme</span>
-                <select value={portfolio.site.dashboardTheme} onChange={(event) => change("site", "dashboardTheme", event.target.value)}>
-                  <option value="light">Light</option>
-                  <option value="dark">Dark</option>
-                </select>
-              </label>
+                <button
+                  type="button"
+                  className="admin-theme-toggle"
+                  aria-pressed={portfolio.site.dashboardTheme === "dark"}
+                  onClick={() => change("site", "dashboardTheme", portfolio.site.dashboardTheme === "dark" ? "light" : "dark")}
+                >
+                  {portfolio.site.dashboardTheme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
+                  Switch to {portfolio.site.dashboardTheme === "dark" ? "light" : "dark"} dashboard theme
+                </button>
+              </div>
               <Field label="Dashboard accent color" type="color" value={portfolio.site.dashboardAccent} onChange={(value) => change("site", "dashboardAccent", value)} />
             </div>
             <div className="admin-divider" />
@@ -1549,14 +1566,12 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
               ))}
             </div>
             <div className="admin-divider" />
-            <SectionHeading title="Rive animations" description="Upload Rive files into public/media/rive/ or enter a public path." />
+            <SectionHeading title="Rive animations" description="Upload section Rive files into public/media/rive/ or enter a public path." />
             <div className="admin-grid two">
               <RiveField label="Skills Rive file" value={portfolio.site.skillRive} defaultName="/media/rive/parallax_hero.riv" onChange={(value) => change("site", "skillRive", value)} />
               <Field label="Skills state machine" value={portfolio.site.skillRiveStateMachine} onChange={(value) => change("site", "skillRiveStateMachine", value)} />
               <RiveField label="Contact Rive file" value={portfolio.site.contactRive} defaultName="/media/rive/contact.riv" onChange={(value) => change("site", "contactRive", value)} />
               <Field label="Contact state machine" value={portfolio.site.contactRiveStateMachine} onChange={(value) => change("site", "contactRiveStateMachine", value)} />
-              <RiveField label="Dark/light theme switch Rive file" value={portfolio.site.themeSwitchRive} defaultName="/media/rive/dark_mode_lamp_switch.riv" onChange={(value) => change("site", "themeSwitchRive", value)} />
-              <Field label="Theme switch state machine" value={portfolio.site.themeSwitchStateMachine} onChange={(value) => change("site", "themeSwitchStateMachine", value)} />
             </div>
             <div className="admin-grid two">
               <AccentPicker label="Light theme accent" value={portfolio.site.accentLight} onChange={(value) => change("site", "accentLight", value)} />
@@ -1570,14 +1585,14 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
       case "publishing":
         return (
           <>
-            <SectionHeading title="GitHub publishing" description="Publish the portfolio, uploaded media files and your custom commit message to the selected branch." />
+            <SectionHeading title="GitHub publishing" description="Every publish creates a fresh branch from the selected base branch; the dashboard never commits directly to main." />
             {!connected ? (
               <form className="admin-publish-form" onSubmit={connect}>
                 <p className="admin-security-note"><ShieldCheck size={18} /> Your token is used only in this browser session and is never written to the portfolio file.</p>
                 <div className="admin-grid two">
                   <Field label="GitHub owner" value={credentials.owner} onChange={(value) => setCredentials({ ...credentials, owner: value })} />
                   <Field label="Repository" value={credentials.repo} onChange={(value) => setCredentials({ ...credentials, repo: value })} />
-                  <Field label="Branch" value={credentials.branch} onChange={(value) => setCredentials({ ...credentials, branch: value })} />
+                  <Field label="Base branch" value={credentials.branch} onChange={(value) => setCredentials({ ...credentials, branch: value })} />
                   <Field label="Fine-grained GitHub token" value={token} onChange={setToken} type="password" hint="Create a token with Contents: Read and write for this repository only." />
                 </div>
                 <button className="admin-primary-button" disabled={busy || !token.trim()}>{busy ? "Connecting..." : "Connect GitHub"}</button>
@@ -1586,7 +1601,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
             ) : (
               <div className="admin-publish-card">
                 <span className="admin-status-dot" />
-                <div><strong>{credentials.owner}/{credentials.repo}</strong><p>Branch: {credentials.branch} · File: public/portfolio.json</p></div>
+                <div><strong>{credentials.owner}/{credentials.repo}</strong><p>Base branch: {credentials.branch} · Each publish creates a new branch</p></div>
                 <button className="admin-secondary-button" onClick={signOut}>Sign out</button>
                 <Field label="Commit comment" value={commitMessage} onChange={setCommitMessage} hint="This message is used for the published portfolio and media commits." />
                 <button className="admin-primary-button" disabled={busy} onClick={publish}><Send size={16} /> {busy ? "Publishing..." : "Publish changes"}</button>
@@ -1601,7 +1616,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
       default:
         return (
           <>
-            <SectionHeading title={`Welcome, ${portfolio.hero.name}`} description="Manage your portfolio content from one place. Changes are saved as a draft in this browser as you edit." />
+            <SectionHeading title={`Welcome, ${portfolio.personal.name}`} description="Manage your portfolio content from one place. Changes are saved as a draft in this browser as you edit." />
             <div className="admin-stat-grid">
               <StatCard label="Projects" value={portfolio.projects.length} icon={BriefcaseBusiness} />
               <StatCard label="Skills" value={portfolio.skills.length} icon={Wrench} />
@@ -1632,7 +1647,7 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
           <form onSubmit={connect}>
             <Field label="GitHub owner" value={credentials.owner} onChange={(value) => setCredentials({ ...credentials, owner: value })} />
             <Field label="Repository" value={credentials.repo} onChange={(value) => setCredentials({ ...credentials, repo: value })} />
-            <Field label="Branch" value={credentials.branch} onChange={(value) => setCredentials({ ...credentials, branch: value })} />
+            <Field label="Base branch" value={credentials.branch} onChange={(value) => setCredentials({ ...credentials, branch: value })} />
             <Field label="Fine-grained GitHub token" value={token} onChange={setToken} type="password" hint="Requires Contents: Read and write access to this repository." />
             {error && <p className="admin-message error">{error}</p>}
             <button className="admin-primary-button full" disabled={busy || !token.trim()}>{busy ? "Verifying access..." : "Sign in securely"}</button>
@@ -1679,6 +1694,16 @@ export default function AdminPortal({ portfolio, onChange, onClose, draftError, 
         <header className="admin-topbar">
           <div><span className="admin-breadcrumb">Dashboard /</span><strong>{currentLabel}</strong></div>
           <div className="admin-top-actions">
+            <button
+              type="button"
+              className="admin-theme-toggle"
+              aria-label={`Switch portfolio preview to ${isDarkTheme ? "light" : "dark"} theme`}
+              aria-pressed={isDarkTheme}
+              onClick={() => onThemeChange(!isDarkTheme)}
+            >
+              {isDarkTheme ? <Sun size={16} /> : <Moon size={16} />}
+              <span>{isDarkTheme ? "Dark preview" : "Light preview"}</span>
+            </button>
             <button className="admin-quiet-button" onClick={onClose}>Preview website <ExternalLink size={14} /></button>
             <button className="admin-primary-button compact" onClick={exportJson}><Save size={16} /> Export JSON</button>
           </div>

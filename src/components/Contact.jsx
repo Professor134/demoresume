@@ -62,6 +62,7 @@ const Contact = () => {
             transition={{ duration: 0.6 }}
           >
             <motion.h2
+              data-preview-element="title"
               className={`text-3xl sm:text-4xl font-bold mb-8 text-[#16A34A] dark:text-[#7C3AED] ${getElementTextClass(textStyles.title)}`}
               style={getElementTextStyle(textStyles.title)}
               initial={{ opacity: 0, y: -10 }}
@@ -75,6 +76,7 @@ const Contact = () => {
 
               {/* Full Name */}
               <motion.input
+                data-preview-element="formFields"
                 type="text"
                 name="fullName"
                 placeholder="Full Name"
@@ -88,6 +90,7 @@ const Contact = () => {
 
               {/* Email */}
               <motion.input
+                data-preview-element="formFields"
                 type="email"
                 name="email"
                 placeholder="Email"
@@ -101,6 +104,7 @@ const Contact = () => {
 
               {/* Message */}
               <motion.textarea
+                data-preview-element="formFields"
                 name="message"
                 placeholder="Comment or message"
                 value={formData.message}
@@ -114,16 +118,19 @@ const Contact = () => {
 
               {/* Submit Button */}
               <motion.button
+                data-preview-element="submitButton"
                 type="submit"
                 whileTap={{ scale: 0.96 }}
                 whileHover={{ scale: 1.03 }}
                 className="w-full py-3 rounded-full font-medium text-white bg-[#16A34A] hover:bg-[#15803D] dark:bg-[#7C3AED] dark:hover:bg-[#6D28D9] shadow-md hover:shadow-lg transition-all duration-300"
+                  style={getElementTextStyle(textStyles.submitButton)}
               >
                 Submit Message
               </motion.button>
 
               {status && (
                 <motion.p
+                  data-preview-element="status"
                   className={`text-sm text-[#16A34A] dark:text-[#A78BFA] mt-2 ${getElementTextClass(textStyles.status)}`}
                   style={getElementTextStyle(textStyles.status)}
                   initial={{ opacity: 0 }}
@@ -138,12 +145,14 @@ const Contact = () => {
               {contact.socials.map((link, idx) => (
                 <motion.a
                   key={idx}
+                  data-preview-element="socialIcon"
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
                   whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.95 }}
                   className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-[#D1FAE5] dark:border-[#2E2E3A] shadow-md hover:shadow-lg transition-all"
+                  style={getElementTextStyle(textStyles.socialIcon)}
                   title={link.label}
                 >
                   {link.video ? (
@@ -155,7 +164,7 @@ const Contact = () => {
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                   ) : (
-                    <span className={`flex h-full w-full items-center justify-center bg-[#ECFDF5] text-xs font-semibold text-[#166534] dark:bg-[#1E1E2A] dark:text-[#C4B5FD] ${getElementTextClass(textStyles.socialLabel)}`} style={getElementTextStyle(textStyles.socialLabel)}>
+                    <span data-preview-element="socialLabel" className={`flex h-full w-full items-center justify-center bg-[#ECFDF5] text-xs font-semibold text-[#166534] dark:bg-[#1E1E2A] dark:text-[#C4B5FD] ${getElementTextClass(textStyles.socialLabel)}`} style={getElementTextStyle(textStyles.socialLabel)}>
                       {link.label}
                     </span>
                   )}

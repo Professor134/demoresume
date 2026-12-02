@@ -13,7 +13,7 @@ import AdminPortal from "./admin/AdminPortal";
 import ResumePage from "./Resume/ResumePage";
 import { PortfolioContext } from "./data/PortfolioContext";
 import { defaultPortfolio, mergePortfolio } from "./data/portfolio";
-import ThemeToggle from "./components/ThemeToggle";
+import PortfolioSection from "./components/PortfolioSection";
 import { ReactLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 
@@ -136,58 +136,6 @@ function ScrollBackgroundVideo({ src, opacity, speed, scrollEnabled }) {
   );
 }
 
-function SectionBackground({ background }) {
-  if (!background?.image && !background?.video) return null;
-  const opacity = Math.min(0.85, Math.max(0, Number(background.opacity) || 0));
-  return (
-    <div className="portfolio-section-background" style={{ opacity }} aria-hidden="true">
-      {background.video ? (
-        <video src={background.video} autoPlay muted loop playsInline />
-      ) : (
-        <div style={{ backgroundImage: `url("${background.image}")` }} />
-      )}
-    </div>
-  );
-}
-
-function PortfolioSection({ id, background, appearance, className = "", children }) {
-  const sectionStyle = {
-    position: "relative",
-    backgroundColor: appearance?.backgroundColor
-      ? `color-mix(in srgb, ${appearance.backgroundColor} ${appearance.backgroundOpacity ?? 100}%, transparent)`
-      : undefined,
-    color: appearance?.textColor || undefined,
-    fontFamily: appearance?.fontFamily || undefined,
-    fontSize: appearance?.fontSize ? `${appearance.fontSize}px` : undefined,
-    border: appearance?.borderWidth ? `${appearance.borderWidth}px solid ${appearance.borderColor || "currentColor"}` : undefined,
-    borderRadius: appearance?.borderRadius || undefined,
-    "--section-text-color": appearance?.textColor || undefined,
-    "--section-button-color": appearance?.buttonColor || undefined,
-    "--section-button-text-color": appearance?.buttonTextColor || undefined,
-    "--section-button-image": appearance?.buttonBackgroundImage ? `url("${appearance.buttonBackgroundImage}")` : undefined,
-    "--section-button-radius": appearance?.buttonBorderRadius || undefined,
-    "--section-button-opacity": (appearance?.buttonOpacity ?? 100) / 100,
-  };
-  const hasAppearance = Boolean(appearance && Object.entries(appearance).some(([key, value]) => key !== "elements" && Boolean(value)));
-  const playButtonSound = (event) => {
-    if (!appearance?.buttonClickSound || !event.target.closest("button")) return;
-    const sound = new Audio(appearance.buttonClickSound);
-    sound.play().catch((error) => console.error("Could not play the section button sound:", error));
-  };
-
-  return (
-    <section
-      id={id}
-      className={`portfolio-section ${hasAppearance ? "has-section-appearance" : ""} ${appearance?.textColor ? "has-section-text-color" : ""} ${appearance?.buttonColor ? "has-section-button-background" : ""} ${appearance?.buttonTextColor ? "has-section-button-text" : ""} ${appearance?.buttonBackgroundImage ? "has-section-button-image" : ""} ${className}`}
-      style={sectionStyle}
-      onClickCapture={playButtonSound}
-    >
-      <SectionBackground background={background} />
-      <div className="portfolio-section-content">{children}</div>
-    </section>
-  );
-}
-
 function BackgroundMusic({ src }) {
   const audioRef = React.useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -228,7 +176,7 @@ function App() {
   });
   const [showIntro, setShowIntro] = useState(defaultPortfolio.site.showIntro);
   const [adminOpen, setAdminOpen] = useState(false);
-  const [resumeOpen, setResumeOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(() => new URLSearchParams(window.location.search).get("page") === "resume");
   const [draftError, setDraftError] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [draftEnabled, setDraftEnabled] = useState(false);
@@ -321,6 +269,13 @@ function App() {
     setDraftEnabled(true);
     setPortfolio(nextPortfolio);
   };
+  const returnToPortfolio = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("page");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+    setShowIntro(false);
+    setResumeOpen(false);
+  };
 
   return (
       <ReactLenis root options={{ autoRaf: true, lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.8, touchMultiplier: 1.35 }}>
@@ -344,14 +299,6 @@ function App() {
                 {portfolio.site.backgroundImage && (
                   <div className="portfolio-site-background" style={{ backgroundImage: `url("${portfolio.site.backgroundImage}")` }} />
                 )}
-                {!resumeOpen && (
-                  <ThemeToggle
-                    src={portfolio.site.themeSwitchRive}
-                    stateMachine={portfolio.site.themeSwitchStateMachine}
-                    isDark={isDarkTheme}
-                    onThemeChange={setIsDarkTheme}
-                  />
-                )}
                 {!resumeOpen && <BackgroundMusic src={portfolio.site.backgroundMusic} />}
               </>
             )}
@@ -362,16 +309,18 @@ function App() {
                 onClose={() => setAdminOpen(false)}
                 draftError={draftError}
                 hasLocalDraft={draftEnabled}
+                isDarkTheme={isDarkTheme}
+                onThemeChange={setIsDarkTheme}
               />
             ) : resumeOpen ? (
-              <ResumePage onReturn={() => setResumeOpen(false)} />
+              <ResumePage onReturn={returnToPortfolio} />
             ) : showIntro && portfolio.site.showIntro ? (
               <VideoIntro onEnd={handleVideoEnd} src={portfolio.site.introVideo} soundEnabled={portfolio.site.introVideoSound} />
             ) : (
               <>
                 <BgBlur />
                 <div className="sticky top-0 z-50 backdrop-blur-md bg-white/60 dark:bg-black/40 border-b border-[var(--border)] w-full">
-                  <Navbar onAdminOpen={() => setAdminOpen(true)} onResume={() => setResumeOpen(true)} />
+                  <Navbar onAdminOpen={() => setAdminOpen(true)} isDarkTheme={isDarkTheme} onThemeChange={setIsDarkTheme} />
                 </div>
                 <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                   <PortfolioSection id="home" background={portfolio.site.sectionBackgrounds.home} appearance={portfolio.site.sectionStyles.home} className="pt-16 md:pt-24 pb-8"><Hero /></PortfolioSection>

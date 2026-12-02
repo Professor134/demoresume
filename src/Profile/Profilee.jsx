@@ -32,6 +32,7 @@ const Profile = () => {
       <div className="relative flex flex-col lg:flex-row gap-10 lg:gap-16 rounded-2xl border p-6 sm:p-8 lg:p-12 bg-white/25 dark:bg-[#161621]/25 border-[#D1FAE5] dark:border-[#2E2E3A] shadow-[0_10px_30px_rgba(16,185,129,0.08)] dark:shadow-[0_15px_40px_rgba(0,0,0,0.6)] transition-all duration-300">
         <div className="w-full lg:w-1/2 flex flex-col justify-center gap-6 z-10">
           <motion.h1
+            data-preview-element="title"
             variants={fadeInVariant}
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
@@ -42,6 +43,7 @@ const Profile = () => {
             {about.title}
           </motion.h1>
           <motion.div
+            data-preview-element="heading"
             variants={fadeInVariant}
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
@@ -52,6 +54,7 @@ const Profile = () => {
             {about.heading}
           </motion.div>
           <motion.p
+            data-preview-element="description"
             variants={fadeInVariant}
             initial="hidden"
             animate={inView ? "visible" : "hidden"}
@@ -72,6 +75,8 @@ const Profile = () => {
               <div className="profile-book-tabs" role="tablist" aria-label="Profile pages">
                 <button
                   type="button"
+                  data-preview-interaction="safe"
+                  data-preview-element="timelineTitle"
                   role="tab"
                   aria-selected={isEducation}
                   className={`${isEducation ? "active" : ""} ${getElementTextClass(textStyles.timelineTitle)}`}
@@ -82,6 +87,8 @@ const Profile = () => {
                 </button>
                 <button
                   type="button"
+                  data-preview-interaction="safe"
+                  data-preview-element="timelineTitle"
                   role="tab"
                   aria-selected={!isEducation}
                   className={`${!isEducation ? "active" : ""} ${getElementTextClass(textStyles.timelineTitle)}`}
@@ -107,12 +114,12 @@ const Profile = () => {
                       style: { transformOrigin: "left center", transformStyle: "preserve-3d" },
                     },
                     <>
-                      <h3 className={getElementTextClass(textStyles.timelineTitle)} style={getElementTextStyle(textStyles.timelineTitle)}>{pageTitle}</h3>
+                      <h3 data-preview-element="timelineTitle" className={getElementTextClass(textStyles.timelineTitle)} style={getElementTextStyle(textStyles.timelineTitle)}>{pageTitle}</h3>
                       <div className="profile-book-entries">
                         {entries.length ? entries.map((entry, index) => (
                           <div className="profile-book-entry" key={`${entry.period}-${index}`}>
-                            <span className={getElementTextClass(textStyles.timelinePeriod)} style={getElementTextStyle(textStyles.timelinePeriod)}>{entry.period}</span>
-                            <p className={getElementTextClass(textStyles.timelineDetail)} style={getElementTextStyle(textStyles.timelineDetail)}>{entry.detail}</p>
+                            <span data-preview-element="timelinePeriod" className={getElementTextClass(textStyles.timelinePeriod)} style={getElementTextStyle(textStyles.timelinePeriod)}>{entry.period}</span>
+                            <p data-preview-element="timelineDetail" className={getElementTextClass(textStyles.timelineDetail)} style={getElementTextStyle(textStyles.timelineDetail)}>{entry.detail}</p>
                           </div>
                         )) : <p className="profile-book-empty">Add {activePage} details in the dashboard.</p>}
                       </div>

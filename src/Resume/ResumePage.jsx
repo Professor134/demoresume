@@ -1,11 +1,12 @@
 import { usePortfolio } from "../data/PortfolioContext";
 import PortfolioQrCode from "../components/PortfolioQrCode";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
+import { getPortfolioUrl } from "../utils/pageUrls";
 import "./resume.css";
 
 export default function ResumePage({ onReturn }) {
   const portfolio = usePortfolio();
-  const { hero, about, skills, projects, certificates, contact, footer, resume, site } = portfolio;
+  const { about, skills, projects, certificates, personal, resume, site } = portfolio;
   const resumeSkills = skills.filter((skill) => skill.includeInResume !== false && skill.name?.trim());
   const resumeProjects = projects.filter((project) => project.includeInResume !== false && project.name?.trim());
   const resumeCertificates = certificates.filter((certificate) => certificate.includeInResume !== false && certificate.name?.trim());
@@ -20,7 +21,7 @@ export default function ResumePage({ onReturn }) {
 
   return (
     <main
-      className={`resume-page ${appearance.textColor ? "has-resume-text-color" : ""} ${appearance.buttonColor ? "has-resume-button-background" : ""} ${appearance.buttonTextColor ? "has-resume-button-text" : ""} ${appearance.buttonBackgroundImage ? "has-resume-button-image" : ""}`}
+      className={`resume-page ${appearance.textColor ? "has-resume-text-color" : ""} ${appearance.buttonColor || appearance.buttonBackgroundImage || appearance.buttonBorderRadius || appearance.buttonOpacity !== 100 ? "has-resume-button-background" : ""} ${appearance.buttonTextColor ? "has-resume-button-text" : ""} ${appearance.buttonBackgroundImage ? "has-resume-button-image" : ""}`}
       style={{
         backgroundColor: appearance.backgroundColor
           ? `color-mix(in srgb, ${appearance.backgroundColor} ${appearance.backgroundOpacity ?? 100}%, transparent)`
@@ -62,34 +63,34 @@ export default function ResumePage({ onReturn }) {
       >
         <header className="resume-heading">
           <div>
-            <h1 className={getElementTextClass(textStyles.name)} style={getElementTextStyle(textStyles.name)}>{hero.name || footer.name}</h1>
-            <p className={`resume-role ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)}>{hero.role || footer.role}</p>
-            <p className={`resume-contact ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)}>
-              {[contact.email, contact.phone, contact.location].filter(Boolean).join(" · ")}
+            <h1 data-preview-element="name" className={getElementTextClass(textStyles.name)} style={getElementTextStyle(textStyles.name)}>{personal.name}</h1>
+            <p data-preview-element="body" className={`resume-role ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)}>{personal.role}</p>
+            <p data-preview-element="body" className={`resume-contact ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)}>
+              {[personal.email, personal.phone, personal.address].filter(Boolean).join(" · ")}
             </p>
-            <a className={`resume-portfolio-link ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)} href={window.location.origin}>
+            <a data-preview-element="body" className={`resume-portfolio-link ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)} href={getPortfolioUrl()}>
               Portfolio: {window.location.host}
             </a>
           </div>
           <figure className="resume-qr">
-            <PortfolioQrCode image={resume.qrImage} size={88} className="resume-qr-code" />
+            <PortfolioQrCode value={getPortfolioUrl()} href={getPortfolioUrl()} image={portfolio.qrCodes?.portfolioImage} size={88} className="resume-qr-code" title="Open the portfolio page" />
             <figcaption>Portfolio QR</figcaption>
           </figure>
         </header>
 
         <section>
-          <h2 className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Professional Summary</h2>
-          <p className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{resume.summary || about.description}</p>
+          <h2 data-preview-element="sectionHeading" className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Professional Summary</h2>
+          <p data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{resume.summary || about.description}</p>
         </section>
 
         {about.experience.length > 0 && (
           <section>
-            <h2 className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Experience</h2>
+            <h2 data-preview-element="sectionHeading" className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Experience</h2>
             <ul className="resume-entry-list">
               {about.experience.map((entry, index) => (
                 <li key={`${entry.period}-${entry.detail}-${index}`}>
                   <div className="resume-entry-heading">
-                    <strong className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{entry.detail}</strong>
+                    <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{entry.detail}</strong>
                     {entry.period && <span>{entry.period}</span>}
                   </div>
                 </li>
@@ -100,12 +101,12 @@ export default function ResumePage({ onReturn }) {
 
         {about.education.length > 0 && (
           <section>
-            <h2 className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Education</h2>
+            <h2 data-preview-element="sectionHeading" className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Education</h2>
             <ul className="resume-entry-list">
               {about.education.map((entry, index) => (
                 <li key={`${entry.period}-${entry.detail}-${index}`}>
                   <div className="resume-entry-heading">
-                    <strong className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{entry.detail}</strong>
+                    <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{entry.detail}</strong>
                     {entry.period && <span>{entry.period}</span>}
                   </div>
                 </li>
@@ -116,23 +117,23 @@ export default function ResumePage({ onReturn }) {
 
         {resumeSkills.length > 0 && (
           <section>
-            <h2 className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Skills</h2>
-            <p className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{resumeSkills.map((skill) => skill.name).join(" · ")}</p>
+            <h2 data-preview-element="sectionHeading" className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Skills</h2>
+            <p data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{resumeSkills.map((skill) => skill.name).join(" · ")}</p>
           </section>
         )}
 
         {resumeProjects.length > 0 && (
           <section>
-            <h2 className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Selected Projects</h2>
+            <h2 data-preview-element="sectionHeading" className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Selected Projects</h2>
             <ul className="resume-entry-list resume-project-list">
             {resumeProjects.map((project, index) => (
               <li key={`${project.name}-${index}`}>
-                <strong className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{project.name}</strong>
-                <p className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{project.description}</p>
+                <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{project.name}</strong>
+                <p data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{project.description}</p>
                 {project.tags?.length > 0 && (
-                  <p className="resume-project-tags">Technologies: {project.tags.join(", ")}</p>
+                  <p data-preview-element="body" className="resume-project-tags">Technologies: {project.tags.join(", ")}</p>
                 )}
-                {project.link && <a className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)} href={project.link}>{project.link}</a>}
+                {project.link && <a data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)} href={project.link}>{project.link}</a>}
               </li>
             ))}
             </ul>
@@ -141,12 +142,12 @@ export default function ResumePage({ onReturn }) {
 
         {resumeCertificates.length > 0 && (
           <section>
-            <h2 className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Certifications</h2>
+            <h2 data-preview-element="sectionHeading" className={getElementTextClass(textStyles.sectionHeading)} style={getElementTextStyle(textStyles.sectionHeading)}>Certifications</h2>
             <ul className="resume-entry-list">
               {resumeCertificates.map((certificate, index) => (
                 <li key={`${certificate.name}-${index}`}>
                   <div className="resume-entry-heading">
-                    <strong className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{certificate.name}</strong>
+                    <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{certificate.name}</strong>
                     {certificate.date && <span>{certificate.date}</span>}
                   </div>
                   {certificate.issuer && <p>{certificate.issuer}</p>}

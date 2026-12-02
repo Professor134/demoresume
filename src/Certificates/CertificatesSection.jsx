@@ -18,11 +18,11 @@ export default function CertificatesSection() {
   return (
     <div className="certificates-showcase">
       <div className="certificates-intro">
-        <p className="certificates-eyebrow">{certificateSection.eyebrow}</p>
-        <h2 className={getElementTextClass(textStyles.heading)} style={getElementTextStyle(textStyles.heading)}>
+        <p data-preview-element="eyebrow" className={`certificates-eyebrow ${getElementTextClass(textStyles.eyebrow)}`} style={getElementTextStyle(textStyles.eyebrow)}>{certificateSection.eyebrow}</p>
+        <h2 data-preview-element="heading" className={getElementTextClass(textStyles.heading)} style={getElementTextStyle(textStyles.heading)}>
           {certificateSection.title}
         </h2>
-        <p className={getElementTextClass(textStyles.intro)} style={getElementTextStyle(textStyles.intro)}>
+        <p data-preview-element="intro" className={getElementTextClass(textStyles.intro)} style={getElementTextStyle(textStyles.intro)}>
           {certificateSection.description}
         </p>
         {certificateSection.buttonUrl ? (
@@ -30,7 +30,7 @@ export default function CertificatesSection() {
             {certificateSection.buttonLabel}
           </a>
         ) : certificates.length > 1 ? (
-          <button type="button" className="certificates-more-button" onClick={() => scrollCertificates(1)}>
+          <button type="button" data-preview-interaction="safe" className="certificates-more-button" onClick={() => scrollCertificates(1)}>
             {certificateSection.buttonLabel}
           </button>
         ) : null}
@@ -51,11 +51,11 @@ export default function CertificatesSection() {
                     </div>
                   )}
                 </div>
-                <h3 className={getElementTextClass(textStyles.certificateName)} style={getElementTextStyle(textStyles.certificateName)}>
+                <h3 data-preview-element="certificateName" className={getElementTextClass(textStyles.certificateName)} style={getElementTextStyle(textStyles.certificateName)}>
                   {certificate.name}
                 </h3>
                 {certificate.issuer && (
-                  <p className={`certificate-issuer ${getElementTextClass(textStyles.issuer)}`} style={getElementTextStyle(textStyles.issuer)}>
+                  <p data-preview-element="issuer" className={`certificate-issuer ${getElementTextClass(textStyles.issuer)}`} style={getElementTextStyle(textStyles.issuer)}>
                     {certificate.issuer}
                   </p>
                 )}
@@ -77,10 +77,10 @@ export default function CertificatesSection() {
         )}
         {certificates.length > 1 && (
           <div className="certificates-controls">
-            <button type="button" aria-label="Scroll certificates left" onClick={() => scrollCertificates(-1)}>
+            <button type="button" data-preview-interaction="safe" aria-label="Scroll certificates left" onClick={() => scrollCertificates(-1)}>
               <ArrowLeft size={17} />
             </button>
-            <button type="button" aria-label="Scroll certificates right" onClick={() => scrollCertificates(1)}>
+            <button type="button" data-preview-interaction="safe" aria-label="Scroll certificates right" onClick={() => scrollCertificates(1)}>
               <ArrowRight size={17} />
             </button>
           </div>
