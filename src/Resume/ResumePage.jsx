@@ -2,6 +2,7 @@ import { usePortfolio } from "../data/PortfolioContext";
 import PortfolioQrCode from "../components/PortfolioQrCode";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 import { getPortfolioUrl } from "../utils/pageUrls";
+import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 import "./resume.css";
 
 export default function ResumePage({ onReturn }) {
@@ -12,7 +13,6 @@ export default function ResumePage({ onReturn }) {
   const resumeCertificates = certificates.filter((certificate) => certificate.includeInResume !== false && certificate.name?.trim());
   const appearance = site.sectionStyles.resume;
   const textStyles = appearance.elements;
-  const background = site.sectionBackgrounds.resume;
   const playButtonSound = (event) => {
     if (!appearance.buttonClickSound || !event.target.closest("button")) return;
     const sound = new Audio(appearance.buttonClickSound);
@@ -21,30 +21,16 @@ export default function ResumePage({ onReturn }) {
 
   return (
     <main
-      className={`resume-page ${appearance.textColor ? "has-resume-text-color" : ""} ${appearance.buttonColor || appearance.buttonBackgroundImage || appearance.buttonBorderRadius || appearance.buttonOpacity !== 100 ? "has-resume-button-background" : ""} ${appearance.buttonTextColor ? "has-resume-button-text" : ""} ${appearance.buttonBackgroundImage ? "has-resume-button-image" : ""}`}
+      className={`resume-page ${appearance.buttonColor || appearance.buttonBackgroundImage || appearance.buttonBorderRadius || appearance.buttonOpacity !== 100 ? "has-resume-button-background" : ""} ${appearance.buttonTextColor ? "has-resume-button-text" : ""} ${appearance.buttonBackgroundImage ? "has-resume-button-image" : ""}`}
       style={{
-        backgroundColor: appearance.backgroundColor
-          ? `color-mix(in srgb, ${appearance.backgroundColor} ${appearance.backgroundOpacity ?? 100}%, transparent)`
-          : undefined,
-        color: appearance.textColor || undefined,
-        fontFamily: appearance.fontFamily || undefined,
-        fontSize: appearance.fontSize ? `${appearance.fontSize}px` : undefined,
-        border: appearance.borderWidth ? `${appearance.borderWidth}px solid ${appearance.borderColor || "currentColor"}` : undefined,
-        borderRadius: appearance.borderRadius || undefined,
         "--resume-button-color": appearance.buttonColor || undefined,
         "--resume-button-text-color": appearance.buttonTextColor || undefined,
         "--resume-button-image": appearance.buttonBackgroundImage ? `url("${appearance.buttonBackgroundImage}")` : undefined,
-        "--resume-text-color": appearance.textColor || undefined,
         "--resume-button-radius": appearance.buttonBorderRadius || undefined,
         "--resume-button-opacity": (appearance.buttonOpacity ?? 100) / 100,
       }}
       onClickCapture={playButtonSound}
     >
-      {background.video ? (
-        <video className="resume-background" src={background.video} autoPlay muted loop playsInline style={{ opacity: background.opacity }} />
-      ) : background.image ? (
-        <div className="resume-background" style={{ backgroundImage: `url("${background.image}")`, opacity: background.opacity }} />
-      ) : null}
       <header className="resume-toolbar">
         <button type="button" onClick={() => window.print()} className="resume-action-button">
           Download resume PDF
@@ -55,12 +41,12 @@ export default function ResumePage({ onReturn }) {
       </header>
 
       <article
-        className="resume-sheet"
-        style={{
-          fontFamily: appearance.fontFamily || undefined,
-          fontSize: appearance.fontSize ? `${appearance.fontSize}px` : undefined,
-        }}
+        data-preview-element="sectionSurface"
+        data-section-surface
+        className={`resume-sheet ${getSectionSurfaceClassName(appearance)}`}
+        style={getSectionSurfaceStyle(appearance)}
       >
+        <SectionSurfaceBackground background={site.sectionBackgrounds.resume} />
         <header className="resume-heading">
           <div>
             <h1 data-preview-element="name" className={getElementTextClass(textStyles.name)} style={getElementTextStyle(textStyles.name)}>{personal.name}</h1>

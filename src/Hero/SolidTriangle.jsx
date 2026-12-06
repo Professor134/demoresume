@@ -1,7 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 
-const SolidTriangle = ({ isVisible }) => {
+const SolidTriangle = ({ isVisible, ...props }) => {
   return (
     <motion.svg
       xmlns="http://www.w3.org/2000/svg"
@@ -27,6 +27,7 @@ const SolidTriangle = ({ isVisible }) => {
       initial={{ x: "-100vw", opacity: 0, rotateZ: 90 }}
       animate={isVisible ? { x: 0, opacity: 1, rotateZ: 90 } : {}}
       transition={{ duration: 0.8, ease: "easeOut" }}
+      {...props}
     >
       <path
         d="M7.022 1.566a1.13 1.13 0 0 1 1.96 0l6.857 11.667c.457.778-.092 

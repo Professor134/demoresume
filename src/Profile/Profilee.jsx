@@ -4,6 +4,7 @@ import { useInView } from "react-intersection-observer";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePortfolio } from "../data/PortfolioContext";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
+import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 
 const fadeInVariant = {
   hidden: { opacity: 0, y: 40 },
@@ -29,7 +30,13 @@ const Profile = () => {
       ref={ref}
       className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16"
     >
-      <div className="relative flex flex-col lg:flex-row gap-10 lg:gap-16 rounded-2xl border p-6 sm:p-8 lg:p-12 bg-white/25 dark:bg-[#161621]/25 border-[#D1FAE5] dark:border-[#2E2E3A] shadow-[0_10px_30px_rgba(16,185,129,0.08)] dark:shadow-[0_15px_40px_rgba(0,0,0,0.6)] transition-all duration-300">
+      <div
+        data-preview-element="sectionSurface"
+        data-section-surface
+        className={`relative flex flex-col lg:flex-row gap-10 lg:gap-16 rounded-2xl border p-6 sm:p-8 lg:p-12 bg-white/25 dark:bg-[#161621]/25 border-[#D1FAE5] dark:border-[#2E2E3A] shadow-[0_10px_30px_rgba(16,185,129,0.08)] dark:shadow-[0_15px_40px_rgba(0,0,0,0.6)] transition-all duration-300 ${getSectionSurfaceClassName(site.sectionStyles.profile)}`}
+        style={getSectionSurfaceStyle(site.sectionStyles.profile)}
+      >
+        <SectionSurfaceBackground background={site.sectionBackgrounds.profile} />
         <div className="w-full lg:w-1/2 flex flex-col justify-center gap-6 z-10">
           <motion.h1
             data-preview-element="title"
@@ -77,6 +84,7 @@ const Profile = () => {
                   type="button"
                   data-preview-interaction="safe"
                   data-preview-element="timelineTitle"
+                  data-preview-field="educationTitle"
                   role="tab"
                   aria-selected={isEducation}
                   className={`${isEducation ? "active" : ""} ${getElementTextClass(textStyles.timelineTitle)}`}
@@ -89,6 +97,7 @@ const Profile = () => {
                   type="button"
                   data-preview-interaction="safe"
                   data-preview-element="timelineTitle"
+                  data-preview-field="experienceTitle"
                   role="tab"
                   aria-selected={!isEducation}
                   className={`${!isEducation ? "active" : ""} ${getElementTextClass(textStyles.timelineTitle)}`}
@@ -106,6 +115,7 @@ const Profile = () => {
                     {
                       key: activePage,
                       className: "profile-book-sheet",
+                      "data-preview-element": "timelinePage",
                       role: "tabpanel",
                       initial: { opacity: 0, rotateY: -82, x: 28 },
                       animate: { opacity: 1, rotateY: 0, x: 0 },
@@ -114,12 +124,12 @@ const Profile = () => {
                       style: { transformOrigin: "left center", transformStyle: "preserve-3d" },
                     },
                     <>
-                      <h3 data-preview-element="timelineTitle" className={getElementTextClass(textStyles.timelineTitle)} style={getElementTextStyle(textStyles.timelineTitle)}>{pageTitle}</h3>
+                      <h3 data-preview-element="timelineTitle" data-preview-field={isEducation ? "educationTitle" : "experienceTitle"} className={getElementTextClass(textStyles.timelineTitle)} style={getElementTextStyle(textStyles.timelineTitle)}>{pageTitle}</h3>
                       <div className="profile-book-entries">
                         {entries.length ? entries.map((entry, index) => (
                           <div className="profile-book-entry" key={`${entry.period}-${index}`}>
-                            <span data-preview-element="timelinePeriod" className={getElementTextClass(textStyles.timelinePeriod)} style={getElementTextStyle(textStyles.timelinePeriod)}>{entry.period}</span>
-                            <p data-preview-element="timelineDetail" className={getElementTextClass(textStyles.timelineDetail)} style={getElementTextStyle(textStyles.timelineDetail)}>{entry.detail}</p>
+                            <span data-preview-element="timelinePeriod" data-preview-collection={isEducation ? "education" : "experience"} data-preview-index={index} className={getElementTextClass(textStyles.timelinePeriod)} style={getElementTextStyle(textStyles.timelinePeriod)}>{entry.period}</span>
+                            <p data-preview-element="timelineDetail" data-preview-collection={isEducation ? "education" : "experience"} data-preview-index={index} className={getElementTextClass(textStyles.timelineDetail)} style={getElementTextStyle(textStyles.timelineDetail)}>{entry.detail}</p>
                           </div>
                         )) : <p className="profile-book-empty">Add {activePage} details in the dashboard.</p>}
                       </div>
@@ -132,6 +142,7 @@ const Profile = () => {
               <div className="profile-book-controls">
                 <button
                   type="button"
+                  data-preview-element="timelineControl"
                   aria-label="Previous book page"
                   onClick={() => flipPage("education")}
                   disabled={isEducation}
@@ -141,6 +152,7 @@ const Profile = () => {
                 <span>{isEducation ? "1" : "2"} / 2</span>
                 <button
                   type="button"
+                  data-preview-element="timelineControl"
                   aria-label="Next book page"
                   onClick={() => flipPage("experience")}
                   disabled={!isEducation}

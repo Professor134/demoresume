@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { ArrowLeft, ArrowRight, Award } from "lucide-react";
 import { usePortfolio } from "../data/PortfolioContext";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
+import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 import "./certificates.css";
 
 export default function CertificatesSection() {
@@ -16,7 +17,13 @@ export default function CertificatesSection() {
   };
 
   return (
-    <div className="certificates-showcase">
+    <div
+      data-preview-element="sectionSurface"
+      data-section-surface
+      className={`certificates-showcase ${getSectionSurfaceClassName(site.sectionStyles.certificates)}`}
+      style={getSectionSurfaceStyle(site.sectionStyles.certificates)}
+    >
+      <SectionSurfaceBackground background={site.sectionBackgrounds.certificates} />
       <div className="certificates-intro">
         <p data-preview-element="eyebrow" className={`certificates-eyebrow ${getElementTextClass(textStyles.eyebrow)}`} style={getElementTextStyle(textStyles.eyebrow)}>{certificateSection.eyebrow}</p>
         <h2 data-preview-element="heading" className={getElementTextClass(textStyles.heading)} style={getElementTextStyle(textStyles.heading)}>
@@ -26,11 +33,11 @@ export default function CertificatesSection() {
           {certificateSection.description}
         </p>
         {certificateSection.buttonUrl ? (
-          <a className="certificates-more-link" href={certificateSection.buttonUrl} target="_blank" rel="noreferrer">
+          <a data-preview-element="certificateMoreLink" href={certificateSection.buttonUrl} target="_blank" rel="noreferrer">
             {certificateSection.buttonLabel}
           </a>
         ) : certificates.length > 1 ? (
-          <button type="button" data-preview-interaction="safe" className="certificates-more-button" onClick={() => scrollCertificates(1)}>
+          <button type="button" data-preview-element="certificateMoreButton" data-preview-interaction="safe" className="certificates-more-button" onClick={() => scrollCertificates(1)}>
             {certificateSection.buttonLabel}
           </button>
         ) : null}
@@ -40,10 +47,10 @@ export default function CertificatesSection() {
         {certificates.length ? (
           <div className="certificates-rail" ref={railRef} role="region" aria-label="Certificates" tabIndex={0}>
             {certificates.map((certificate, index) => (
-              <article className="certificate-card" key={`${certificate.name}-${index}`}>
+              <article data-preview-element="certificateCard" data-preview-index={index} className="certificate-card" key={`${certificate.name}-${index}`}>
                 <div className="certificate-artwork">
                   {certificate.image ? (
-                    <img src={certificate.image} alt={`${certificate.name} certificate`} loading="lazy" />
+                    <img data-preview-element="certificateImage" data-preview-index={index} src={certificate.image} alt={`${certificate.name} certificate`} loading="lazy" />
                   ) : (
                     <div className="certificate-artwork-empty" aria-hidden="true">
                       <Award size={38} />
@@ -51,19 +58,19 @@ export default function CertificatesSection() {
                     </div>
                   )}
                 </div>
-                <h3 data-preview-element="certificateName" className={getElementTextClass(textStyles.certificateName)} style={getElementTextStyle(textStyles.certificateName)}>
+                <h3 data-preview-element="certificateName" data-preview-index={index} className={getElementTextClass(textStyles.certificateName)} style={getElementTextStyle(textStyles.certificateName)}>
                   {certificate.name}
                 </h3>
                 {certificate.issuer && (
-                  <p data-preview-element="issuer" className={`certificate-issuer ${getElementTextClass(textStyles.issuer)}`} style={getElementTextStyle(textStyles.issuer)}>
+                  <p data-preview-element="issuer" data-preview-index={index} className={`certificate-issuer ${getElementTextClass(textStyles.issuer)}`} style={getElementTextStyle(textStyles.issuer)}>
                     {certificate.issuer}
                   </p>
                 )}
-                {certificate.date && <p className="certificate-date">{certificate.date}</p>}
-                {certificate.description && <p className="certificate-description">{certificate.description}</p>}
+                {certificate.date && <p data-preview-element="certificateDate" data-preview-index={index} className="certificate-date">{certificate.date}</p>}
+                {certificate.description && <p data-preview-element="certificateDescription" data-preview-index={index} className="certificate-description">{certificate.description}</p>}
                 {certificate.link && (
-                  <a className="certificate-view-link" href={certificate.link} target="_blank" rel="noreferrer">
-                    View certificate
+                  <a data-preview-element="certificateLink" data-preview-index={index} className="certificate-view-link" href={certificate.link} target="_blank" rel="noreferrer">
+                    {certificate.linkLabel || "View certificate"}
                   </a>
                 )}
               </article>

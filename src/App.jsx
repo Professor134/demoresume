@@ -20,6 +20,7 @@ import "lenis/dist/lenis.css";
 const PORTFOLIO_DRAFT_KEY = "portfolio-draft";
 const PORTFOLIO_DRAFT_DATABASE = "portfolio-drafts";
 const PORTFOLIO_DRAFT_STORE = "drafts";
+const NAMED_DRAFT_PREFIX = "named:";
 
 function openPortfolioDraftDatabase() {
   if (!window.indexedDB) {
@@ -71,6 +72,62 @@ async function writePortfolioDraft(portfolio) {
     transaction.onabort = () => {
       database.close();
       reject(transaction.error || new Error("Saving the portfolio draft was aborted."));
+    };
+  });
+}
+
+async function readNamedPortfolioDrafts() {
+  const database = await openPortfolioDraftDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(PORTFOLIO_DRAFT_STORE, "readonly");
+    const request = transaction.objectStore(PORTFOLIO_DRAFT_STORE).getAll();
+    request.onsuccess = () => {
+      database.close();
+      resolve(request.result.filter((entry) => entry?.type === "named").sort((a, b) => b.updatedAt - a.updatedAt));
+    };
+    request.onerror = () => {
+      database.close();
+      reject(request.error || new Error("Could not read saved portfolio drafts."));
+    };
+  });
+}
+
+async function writeNamedPortfolioDraft(draft) {
+  const database = await openPortfolioDraftDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(PORTFOLIO_DRAFT_STORE, "readwrite");
+    transaction.objectStore(PORTFOLIO_DRAFT_STORE).put(draft, `${NAMED_DRAFT_PREFIX}${draft.id}`);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error || new Error("Could not save this named draft."));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error || new Error("Saving this named draft was aborted."));
+    };
+  });
+}
+
+async function deleteNamedPortfolioDraft(id) {
+  const database = await openPortfolioDraftDatabase();
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(PORTFOLIO_DRAFT_STORE, "readwrite");
+    transaction.objectStore(PORTFOLIO_DRAFT_STORE).delete(`${NAMED_DRAFT_PREFIX}${id}`);
+    transaction.oncomplete = () => {
+      database.close();
+      resolve();
+    };
+    transaction.onerror = () => {
+      database.close();
+      reject(transaction.error || new Error("Could not delete this named draft."));
+    };
+    transaction.onabort = () => {
+      database.close();
+      reject(transaction.error || new Error("Deleting this named draft was aborted."));
     };
   });
 }
@@ -311,6 +368,9 @@ function App() {
                 hasLocalDraft={draftEnabled}
                 isDarkTheme={isDarkTheme}
                 onThemeChange={setIsDarkTheme}
+                listDrafts={readNamedPortfolioDrafts}
+                saveDraft={writeNamedPortfolioDraft}
+                deleteDraft={deleteNamedPortfolioDraft}
               />
             ) : resumeOpen ? (
               <ResumePage onReturn={returnToPortfolio} />
@@ -320,16 +380,16 @@ function App() {
               <>
                 <BgBlur />
                 <div className="sticky top-0 z-50 backdrop-blur-md bg-white/60 dark:bg-black/40 border-b border-[var(--border)] w-full">
-                  <Navbar onAdminOpen={() => setAdminOpen(true)} isDarkTheme={isDarkTheme} onThemeChange={setIsDarkTheme} />
+                  <Navbar onAdminOpen={() => setAdminOpen(true)} />
                 </div>
                 <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                  <PortfolioSection id="home" background={portfolio.site.sectionBackgrounds.home} appearance={portfolio.site.sectionStyles.home} className="pt-16 md:pt-24 pb-8"><Hero /></PortfolioSection>
-                  <PortfolioSection id="profile" background={portfolio.site.sectionBackgrounds.profile} appearance={portfolio.site.sectionStyles.profile} className="py-8 md:py-10"><Profile /></PortfolioSection>
-                  <PortfolioSection id="skills" background={portfolio.site.sectionBackgrounds.skills} appearance={portfolio.site.sectionStyles.skills} className="py-3 md:py-4"><SkillShowcase /></PortfolioSection>
-                  <PortfolioSection id="projects" background={portfolio.site.sectionBackgrounds.projects} appearance={portfolio.site.sectionStyles.projects} className="py-8 md:py-10"><ProjectArea /></PortfolioSection>
-                  <PortfolioSection id="certificates" background={portfolio.site.sectionBackgrounds.certificates} appearance={portfolio.site.sectionStyles.certificates} className="py-8 md:py-10"><CertificatesSection /></PortfolioSection>
-                  <PortfolioSection id="contact" background={portfolio.site.sectionBackgrounds.contact} appearance={portfolio.site.sectionStyles.contact} className="py-8 md:py-10"><Contact /></PortfolioSection>
-                  <PortfolioSection id="footer" background={portfolio.site.sectionBackgrounds.footer} appearance={portfolio.site.sectionStyles.footer} className="pt-8 pb-4"><Footer /></PortfolioSection>
+                  <PortfolioSection id="home" appearance={portfolio.site.sectionStyles.home} className="pt-16 md:pt-24 pb-8"><Hero /></PortfolioSection>
+                  <PortfolioSection id="profile" appearance={portfolio.site.sectionStyles.profile} className="py-8 md:py-10"><Profile /></PortfolioSection>
+                  <PortfolioSection id="skills" appearance={portfolio.site.sectionStyles.skills} className="py-3 md:py-4"><SkillShowcase /></PortfolioSection>
+                  <PortfolioSection id="projects" appearance={portfolio.site.sectionStyles.projects} className="py-8 md:py-10"><ProjectArea /></PortfolioSection>
+                  <PortfolioSection id="certificates" appearance={portfolio.site.sectionStyles.certificates} className="py-8 md:py-10"><CertificatesSection /></PortfolioSection>
+                  <PortfolioSection id="contact" appearance={portfolio.site.sectionStyles.contact} className="py-8 md:py-10"><Contact /></PortfolioSection>
+                  <PortfolioSection id="footer" appearance={portfolio.site.sectionStyles.footer} className="pt-8 pb-4"><Footer /></PortfolioSection>
                 </main>
               </>
             )}

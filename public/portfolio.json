@@ -303,7 +303,9 @@
       "Always exploring new technologies and turning ideas into scalable software."
     ],
     "primaryButton": "View My Work",
-    "secondaryButton": "Get in Touch"
+    "secondaryButton": "Get in Touch",
+    "primaryButtonUrl": "#projects",
+    "secondaryButtonUrl": "#contact"
   },
   "about": {
     "title": "Know About Me",
@@ -565,6 +567,8 @@
     "email": "parthchavan653@gmail.com",
     "phone": "+91 9145414488",
     "address": "Pune, India",
-    "github": "https://github.com/Professor134"
+    "github": "https://github.com/Professor134",
+    "dateOfBirth": "",
+    "maritalStatus": ""
   }
 }

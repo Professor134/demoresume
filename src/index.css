@@ -156,14 +156,6 @@ html {
   z-index: 1;
 }
 
-.portfolio-navbar.has-section-text-color button {
-  color: var(--section-text-color) !important;
-}
-
-.portfolio-navbar.has-section-text-color button.custom-text-color[style] {
-  color: var(--component-text-color) !important;
-}
-
 .portfolio-navbar.has-section-button-background button {
   background-color: var(--section-button-color) !important;
 }
@@ -172,45 +164,23 @@ html {
   color: var(--section-button-text-color) !important;
 }
 
-.portfolio-section-background {
+.portfolio-section-surface-background {
   position: absolute;
-  z-index: 0;
+  z-index: -1;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background-position: center;
+  background-size: cover;
   pointer-events: none;
 }
 
-.portfolio-section-background > *,
-.portfolio-section-background video {
-  width: 100%;
-  height: 100%;
+video.portfolio-section-surface-background {
   object-fit: cover;
-  background-position: center;
-  background-size: cover;
 }
 
-.portfolio-section-content {
-  position: relative;
-  z-index: 1;
-}
-
-.has-section-appearance .portfolio-section-content {
-  font-family: inherit;
-}
-
-.has-section-text-color .portfolio-section-content *:not(.custom-text-color) {
-  color: var(--section-text-color) !important;
-}
-
-.has-section-text-color .portfolio-section-content .custom-text-color[style] {
-  color: var(--component-text-color) !important;
-}
-
-.has-section-button-background .portfolio-section-content button {
+[data-section-surface].has-section-button-background button {
   background-color: var(--section-button-color) !important;
-}
-
-.has-section-button-background .portfolio-section-content button {
   border-radius: var(--section-button-radius, inherit);
   opacity: var(--section-button-opacity, 1);
 }
@@ -220,11 +190,11 @@ html {
   opacity: var(--section-button-opacity, 1);
 }
 
-.has-section-button-text .portfolio-section-content button {
+[data-section-surface].has-section-button-text button {
   color: var(--section-button-text-color) !important;
 }
 
-.has-section-button-image .portfolio-section-content button,
+[data-section-surface].has-section-button-image button,
 .portfolio-navbar.has-section-button-image button {
   background-image: var(--section-button-image) !important;
   background-position: center;

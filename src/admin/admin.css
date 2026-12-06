@@ -6,6 +6,99 @@
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
+.admin-overview-panel {
+  margin-top: 24px;
+  padding: 20px;
+}
+
+.admin-overview-panel .admin-section-heading {
+  margin-bottom: 18px;
+}
+
+.admin-draft-save-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 12px;
+}
+
+.admin-draft-save-form .admin-field {
+  margin: 0;
+}
+
+.admin-draft-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-draft-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px;
+}
+
+.admin-draft-card > div:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.admin-draft-card strong {
+  overflow-wrap: anywhere;
+  color: #354156;
+  font-size: 13px;
+}
+
+.admin-draft-card small,
+.admin-empty-drafts {
+  color: #778295;
+  font-size: 11px;
+}
+
+.admin-draft-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.admin-draft-actions .admin-secondary-button {
+  min-height: 34px;
+  padding: 0 9px;
+  font-size: 10px;
+}
+
+.admin-draft-preview {
+  margin-top: 20px;
+  border-top: 1px solid #e6eaf0;
+  padding-top: 16px;
+}
+
+.admin-draft-preview .admin-live-preview {
+  margin-bottom: 18px;
+}
+
+.admin-draft-preview .admin-preview-viewport {
+  max-height: 420px;
+}
+
+.admin-layout-dark .admin-overview-panel,
+.admin-layout-dark .admin-draft-card {
+  border-color: var(--admin-border);
+  background: var(--admin-page);
+}
+
+.admin-layout-dark .admin-draft-card strong {
+  color: var(--admin-text);
+}
+
 .admin-login-screen {
   display: grid;
   place-items: center;
@@ -14,6 +107,27 @@
     radial-gradient(ellipse at 12% 18%, rgba(35, 175, 125, .13), transparent 35%),
     radial-gradient(ellipse at 88% 84%, rgba(112, 82, 214, .13), transparent 34%),
     #f5f7fb;
+}
+
+.admin-draft-save-form {
+  grid-template-columns: 1fr 1fr;
+}
+
+.admin-draft-save-form .admin-field {
+  grid-column: 1 / -1;
+}
+
+.admin-draft-card {
+  align-items: flex-start;
+  flex-direction: column;
+}
+
+.admin-draft-actions {
+  justify-content: flex-start;
+}
+
+.admin-overview-panel {
+  padding: 14px;
 }
 
 .admin-back-link,
@@ -93,6 +207,7 @@
   color: #374254;
   font-size: 12px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .admin-field input,
@@ -328,6 +443,18 @@
   padding: 11px 13px;
 }
 
+.admin-section-appearance {
+  margin: 20px 0;
+  border: 1px solid #e6eaf0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .6);
+  padding: 12px 14px;
+}
+
+.admin-section-appearance > .admin-section-heading {
+  margin-bottom: 18px;
+}
+
 .admin-text-style-details summary {
   color: #48566b;
   cursor: pointer;
@@ -400,6 +527,51 @@
   color: #0f172a;
 }
 
+.admin-preview-edit-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.admin-preview-edit-actions > span {
+  color: #667085;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-preview-edit-button {
+  min-height: 36px;
+  border: 0;
+  border-radius: 7px;
+  background: #16a34a;
+  color: #fff;
+  padding: 0 14px;
+  cursor: pointer;
+  font: 700 12px/1 Inter, ui-sans-serif, system-ui, sans-serif;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .25);
+}
+
+.admin-preview-edit-panel {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  border: 1px solid #e1e6ed;
+  border-radius: 12px;
+  background: #fff;
+  padding: 14px;
+}
+
+.admin-preview-edit-panel .admin-grid {
+  margin: 0;
+}
+
+.admin-layout-dark .admin-preview-edit-panel {
+  border-color: var(--admin-border);
+  background: var(--admin-page);
+}
+
 .admin-preview-viewport.dark {
   background-color: #0b0b0f;
   color: #f5f3ff;
@@ -437,6 +609,11 @@
 
 .admin-preview-viewport [data-preview-element] {
   touch-action: none;
+}
+
+.admin-preview-viewport [data-preview-element="solidTriangle"],
+.admin-preview-viewport [data-preview-element="imageTriangle"] {
+  pointer-events: auto !important;
 }
 
 .admin-preview-viewport [data-preview-selected="true"] {
@@ -574,6 +751,11 @@
 .admin-layout-dark .admin-text-style-details {
   border-color: var(--admin-border);
   background: #171d29;
+}
+
+.admin-layout-dark .admin-section-appearance {
+  border-color: var(--admin-border);
+  background: var(--admin-page);
 }
 
 .admin-layout-dark .admin-text-style-details summary {
@@ -914,6 +1096,17 @@
   font-size: 13px;
 }
 
+.admin-social-links-list .admin-list-heading > div {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-social-links-list .admin-list-heading > div > small {
+  color: #8992a3;
+  font-size: 10px;
+  font-weight: 400;
+}
+
 .admin-sortable-entry {
   display: flex;
   align-items: center;
@@ -1031,40 +1224,58 @@
   grid-template-columns: minmax(90px, .7fr) minmax(180px, 1.5fr) minmax(130px, 1fr) auto;
 }
 
-.admin-skill-columns,
 .admin-skill-row {
   display: grid;
-  grid-template-columns: minmax(105px, .85fr) minmax(135px, 1.3fr) 65px 58px 58px 112px;
+  grid-template-columns: minmax(120px, .8fr) minmax(180px, 1.4fr) 75px 36px;
   align-items: center;
   gap: 8px;
 }
 
-.admin-skill-columns {
-  margin: 22px 0 5px;
-  color: #8992a3;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.admin-skill-row {
-  margin-top: 7px;
-}
-
-.admin-skill-entry .admin-skill-row {
+.admin-skill-card {
   flex: 1;
   min-width: 0;
+  border: 1px solid #e6eaf0;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0 11px 11px;
 }
 
 .admin-skill-entry {
-  flex-wrap: wrap;
+  align-items: flex-start;
 }
 
 .admin-skill-appearance-controls {
-  flex: 1 1 100%;
-  margin-left: 34px;
+  margin-top: 10px;
   border: 1px solid #e6eaf0;
   border-radius: 9px;
   padding: 8px 10px;
+}
+
+.admin-skill-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  color: #48566b;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-skill-card > summary img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.admin-skill-card > summary small {
+  margin-left: auto;
+  color: #8992a3;
+  font-size: 10px;
+}
+
+.admin-skill-card[open] .admin-skill-row {
+  margin-top: 8px;
 }
 
 .admin-skill-appearance-controls summary {
@@ -1206,7 +1417,8 @@
 }
 
 .admin-info-card,
-.admin-publish-card {
+.admin-publish-card,
+.admin-overview-panel {
   border: 1px solid #e3eaf0;
   border-radius: 14px;
   background: #fff;
@@ -1481,26 +1693,19 @@
     grid-row: 1;
   }
 
-  .admin-skill-columns {
-    display: none;
-  }
-
   .admin-skill-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 8px;
-    border: 1px solid #e6eaf0;
-    border-radius: 12px;
-    background: #fff;
+    padding: 0;
   }
 
-  .admin-skill-row input:nth-child(2),
   .admin-skill-image-control,
-  .admin-skill-actions {
+  .admin-skill-row input:nth-child(3),
+  .admin-skill-row .admin-remove {
     grid-column: 1 / -1;
   }
 
-  .admin-skill-actions {
-    justify-content: space-between;
+  .admin-skill-card {
+    padding: 0 9px 10px;
   }
 
   .admin-list-heading > span {
@@ -1599,7 +1804,7 @@
   color: #a7b0bf;
 }
 
-.admin-layout-dark .admin-skill-row {
+.admin-layout-dark .admin-skill-card {
   border-color: var(--admin-border);
   background: var(--admin-panel);
 }

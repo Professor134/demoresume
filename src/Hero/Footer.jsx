@@ -11,6 +11,7 @@ import { usePortfolio } from "../data/PortfolioContext";
 import PortfolioQrCode from "../components/PortfolioQrCode";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 import { getResumeUrl } from "../utils/pageUrls";
+import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 
 const socialIcons = {
   linkedin: FaLinkedin,
@@ -31,22 +32,26 @@ const Footer = () => {
 
         {/* Main Card */}
         <motion.div
+          data-preview-element="sectionSurface"
+          data-section-surface
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="w-full bg-white/35 dark:bg-[#161621]/35
+          className={`w-full bg-white/35 dark:bg-[#161621]/35
           border border-[#D1FAE5] dark:border-[#2E2E3A]
           rounded-2xl shadow-[0_10px_30px_rgba(16,185,129,0.08)] 
           dark:shadow-[0_15px_40px_rgba(0,0,0,0.6)]
-          p-6 sm:p-8 flex flex-col lg:flex-row gap-6 lg:gap-10"
+          p-6 sm:p-8 flex flex-col lg:flex-row gap-6 lg:gap-10 ${getSectionSurfaceClassName(portfolio.site.sectionStyles.footer)}`}
+          style={getSectionSurfaceStyle(portfolio.site.sectionStyles.footer)}
         >
+          <SectionSurfaceBackground background={portfolio.site.sectionBackgrounds.footer} />
 
           {/* Left Section */}
           <div className="flex-1 space-y-2 sm:space-y-3 text-sm sm:text-base">
             <h3 data-preview-element="name" className={`text-xl font-semibold ${getElementTextClass(textStyles.name)}`} style={getElementTextStyle(textStyles.name)}>{personal.name}</h3>
             <p data-preview-element="role" className={`text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.role)}`} style={getElementTextStyle(textStyles.role)}>{personal.role}</p>
-            <p data-preview-element="details" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>{personal.address}</p>
-            <p data-preview-element="details" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>
+            <p data-preview-element="details" data-preview-field="address" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>{personal.address}</p>
+            <p data-preview-element="details" data-preview-field="email" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>
               Email:{" "}
               <a
                 href={`mailto:${personal.email}`}
@@ -56,7 +61,7 @@ const Footer = () => {
                 {personal.email}
               </a>
             </p>
-            <p data-preview-element="details" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>Phone: {personal.phone}</p>
+            <p data-preview-element="details" data-preview-field="phone" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>Phone: {personal.phone}</p>
           </div>
 
           {/* Divider */}
@@ -94,6 +99,8 @@ const Footer = () => {
             return (
             <motion.a
               key={`${label}-${idx}`}
+              data-preview-element="footerSocialIcon"
+              data-preview-index={idx}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"

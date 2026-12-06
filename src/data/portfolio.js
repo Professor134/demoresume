@@ -76,6 +76,7 @@ export const defaultPortfolio = {
     projectsTitle: "It's My Work",
     projectsDescription: "A curated showcase of projects reflecting my development journey.",
     githubButtonLabel: "🔗 View GitHub Repository",
+    projectLinkLabel: "Visit Project",
     certificateSection: {
       eyebrow: "Check Out",
       title: "My Certificates",
@@ -91,9 +92,13 @@ export const defaultPortfolio = {
     phone: "+91 9145414488",
     address: "Pune, India",
     github: "https://github.com/Professor134",
+    dateOfBirth: "",
+    maritalStatus: "",
   },
   hero: {
     greeting: "Hi, I'm",
+    showSolidTriangle: true,
+    showImageTriangle: true,
     greetingStyle: { fontSize: "", fontFamily: "", color: "" },
     nameStyle: { fontSize: "", fontFamily: "", color: "" },
     roleStyle: { fontSize: "", fontFamily: "", color: "" },
@@ -104,6 +109,8 @@ export const defaultPortfolio = {
     ],
     primaryButton: "View My Work",
     secondaryButton: "Get in Touch",
+    primaryButtonUrl: "#projects",
+    secondaryButtonUrl: "#contact",
   },
   about: {
     title: "Know About Me",
@@ -174,6 +181,12 @@ export const defaultPortfolio = {
   ],
   contact: {
     title: "Contact Form",
+    formLabels: {
+      fullName: "Full Name",
+      email: "Email",
+      message: "Comment or message",
+      submitButton: "Submit Message",
+    },
     socials: [
       {
         label: "Instagram",
@@ -268,7 +281,11 @@ export function mergePortfolio(value) {
   };
   delete hero.name;
   delete hero.role;
-  const contact = { ...defaultPortfolio.contact, ...migratedValue.contact };
+  const contact = {
+    ...defaultPortfolio.contact,
+    ...migratedValue.contact,
+    formLabels: { ...defaultPortfolio.contact.formLabels, ...(migratedValue.contact?.formLabels ?? {}) },
+  };
   delete contact.email;
   delete contact.phone;
   delete contact.location;
@@ -344,7 +361,6 @@ export function mergePortfolio(value) {
     const background = { ...sectionBackgrounds[section] };
     const style = { ...sectionStyles[section] };
     if (background.video) background.image = "";
-    if (background.video || background.image) style.backgroundColor = "";
     if (style.buttonBackgroundImage) style.buttonColor = "";
     sectionBackgrounds[section] = background;
     sectionStyles[section] = style;

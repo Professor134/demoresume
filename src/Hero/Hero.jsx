@@ -8,6 +8,7 @@ import { usePortfolio } from "../data/PortfolioContext";
 import { scrollToSection } from "../utils/scrollToSection";
 import { useLenis } from "lenis/react";
 import { getElementTextStyle } from "../utils/textStyles";
+import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 
 const Hero = () => {
   const portfolio = usePortfolio();
@@ -22,6 +23,13 @@ const Hero = () => {
     if (lenis && target) lenis.scrollTo(target, { offset: -76, duration: 1.5 });
     else scrollToSection(id);
   };
+  const primaryButtonUrl = portfolio.hero.primaryButtonUrl || "#projects";
+  const secondaryButtonUrl = portfolio.hero.secondaryButtonUrl || "#contact";
+  const handleButtonNavigation = (event, url) => {
+    if (!url.startsWith("#")) return;
+    event.preventDefault();
+    moveToSection(url.slice(1));
+  };
 
   return (
     <section
@@ -35,7 +43,13 @@ const Hero = () => {
         transition-colors duration-500
       "
     >
-      <div className="max-w-7xl mx-auto rounded-2xl overflow-hidden shadow-lg border border-emerald-100 dark:border-zinc-800">
+      <div
+        data-preview-element="sectionSurface"
+        data-section-surface
+        className={`max-w-7xl mx-auto rounded-2xl overflow-hidden shadow-lg border border-emerald-100 dark:border-zinc-800 ${getSectionSurfaceClassName(portfolio.site.sectionStyles.home)}`}
+        style={getSectionSurfaceStyle(portfolio.site.sectionStyles.home)}
+      >
+        <SectionSurfaceBackground background={portfolio.site.sectionBackgrounds.home} />
 
         <div className="flex flex-col lg:flex-row">
 
@@ -124,10 +138,13 @@ const Hero = () => {
                 transition={{ duration: 1.8 }}
               >
                 {/* PRIMARY */}
-                <motion.button
+                <motion.a
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="px-8 py-3 
+                  href={primaryButtonUrl}
+                  target={primaryButtonUrl.startsWith("#") ? undefined : "_blank"}
+                  rel={primaryButtonUrl.startsWith("#") ? undefined : "noreferrer"}
+                  className="inline-flex items-center justify-center px-8 py-3
                   rounded-full 
                   text-sm sm:text-base font-medium 
                   text-white
@@ -137,26 +154,29 @@ const Hero = () => {
                   shadow-md hover:shadow-lg"
                   data-preview-element="primaryButton"
                   style={getElementTextStyle(textStyles.primaryButton)}
-                  onClick={() => moveToSection("projects")}
+                  onClick={(event) => handleButtonNavigation(event, primaryButtonUrl)}
                 >
                   {portfolio.hero.primaryButton}
-                </motion.button>
+                </motion.a>
 
                 {/* SECONDARY */}
-                <motion.button
+                <motion.a
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="px-8 py-3 
+                  href={secondaryButtonUrl}
+                  target={secondaryButtonUrl.startsWith("#") ? undefined : "_blank"}
+                  rel={secondaryButtonUrl.startsWith("#") ? undefined : "noreferrer"}
+                  className="inline-flex items-center justify-center px-8 py-3
                   rounded-full 
                   text-sm sm:text-base font-medium
                   border-2 hero-contact-button
                   transition-all duration-300"
                   data-preview-element="secondaryButton"
                   style={getElementTextStyle(textStyles.secondaryButton)}
-                  onClick={() => moveToSection("contact")}
+                  onClick={(event) => handleButtonNavigation(event, secondaryButtonUrl)}
                 >
                   {portfolio.hero.secondaryButton}
-                </motion.button>
+                </motion.a>
               </motion.div>
             </div>
           </motion.div>
@@ -164,10 +184,12 @@ const Hero = () => {
       </div>
 
       {/* TRIANGLES - only visible on large screens */}
-      <div className="hidden lg:block">
-        <SolidTriangle isVisible={inView} />
-        <ImageTriangle isVisible={inView} />
-      </div>
+      {(portfolio.hero.showSolidTriangle !== false || portfolio.hero.showImageTriangle !== false) && (
+        <div className="hidden lg:block">
+          {portfolio.hero.showSolidTriangle !== false && <SolidTriangle isVisible={inView} data-preview-element="solidTriangle" />}
+          {portfolio.hero.showImageTriangle !== false && <ImageTriangle isVisible={inView} data-preview-element="imageTriangle" />}
+        </div>
+      )}
     </section>
   );
 };

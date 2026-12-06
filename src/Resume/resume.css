@@ -31,14 +31,6 @@
   opacity: var(--resume-button-opacity, 1);
 }
 
-.resume-page.has-resume-text-color .resume-sheet *:not(.custom-text-color) {
-  color: var(--resume-text-color) !important;
-}
-
-.resume-page.has-resume-text-color .resume-sheet .custom-text-color[style] {
-  color: var(--component-text-color) !important;
-}
-
 .resume-page.has-resume-button-text .resume-action-button {
   color: var(--resume-button-text-color) !important;
 }

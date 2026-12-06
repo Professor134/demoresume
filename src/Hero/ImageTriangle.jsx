@@ -1,7 +1,8 @@
 import React from "react";
 import { motion } from "framer-motion";
+import triangleImage from "../assets/bg1.png";
 
-const ImageTriangle = ({ isVisible }) => {
+const ImageTriangle = ({ isVisible, ...props }) => {
   return (
     <motion.svg
       xmlns="http://www.w3.org/2000/svg"
@@ -22,11 +23,12 @@ const ImageTriangle = ({ isVisible }) => {
       initial={{ x: "-100vw", opacity: 0, rotateZ: 90 }}
       animate={isVisible ? { x: 0, opacity: 1, rotateZ: 90 } : {}}
       transition={{ delay: 0.3, duration: 0.8, ease: "easeOut" }}
+      {...props}
     >
       <defs>
         <pattern id="imgFill" patternUnits="objectBoundingBox" width="1" height="1">
           <image
-            href="bg1.png"
+            href={triangleImage}
             width="200"
             height="200"
             preserveAspectRatio="xMidYMid slice"

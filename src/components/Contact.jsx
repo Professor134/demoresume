@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import PcRive from "pc-rive";
 import { usePortfolio } from "../data/PortfolioContext";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
+import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 
 const Contact = () => {
   const { contact, site } = usePortfolio();
@@ -38,13 +39,19 @@ const Contact = () => {
 
   return (
  <div className="relative w-full m-0 p-0 bg-transparent transition-colors duration-500">
-  <div className="w-full max-w-full mx-auto rounded-2xl overflow-hidden shadow-xl border border-[#D1FAE5] dark:border-[#2E2E3A] bg-white/25 dark:bg-[#161621]/25 transition-colors duration-500">
+  <div
+    data-preview-element="sectionSurface"
+    data-section-surface
+    className={`w-full max-w-full mx-auto rounded-2xl overflow-hidden shadow-xl border border-[#D1FAE5] dark:border-[#2E2E3A] bg-white/25 dark:bg-[#161621]/25 transition-colors duration-500 ${getSectionSurfaceClassName(site.sectionStyles.contact)}`}
+    style={getSectionSurfaceStyle(site.sectionStyles.contact)}
+  >
+    <SectionSurfaceBackground background={site.sectionBackgrounds.contact} />
       
         <div className="flex flex-col md:flex-row">
 
           {/* Left Side Animation */}
           <div className="w-full md:w-1/2 bg-[#ECFDF5]/20 dark:bg-[#111118]/20 flex items-center justify-center p-6 md:p-10">
-            <div className="w-full max-w-md h-72 sm:h-80 md:h-[420px]">
+            <div data-preview-element="contactRive" className="w-full max-w-md h-72 sm:h-80 md:h-[420px]">
               <PcRive
                 src={site.contactRive}
                 stateMachines={site.contactRiveStateMachine}
@@ -77,9 +84,10 @@ const Contact = () => {
               {/* Full Name */}
               <motion.input
                 data-preview-element="formFields"
+                data-preview-field="fullName"
                 type="text"
                 name="fullName"
-                placeholder="Full Name"
+                placeholder={contact.formLabels?.fullName || "Full Name"}
                 value={formData.fullName}
                 onChange={handleChange}
                 required
@@ -91,9 +99,10 @@ const Contact = () => {
               {/* Email */}
               <motion.input
                 data-preview-element="formFields"
+                data-preview-field="email"
                 type="email"
                 name="email"
-                placeholder="Email"
+                placeholder={contact.formLabels?.email || "Email"}
                 value={formData.email}
                 onChange={handleChange}
                 required
@@ -105,8 +114,9 @@ const Contact = () => {
               {/* Message */}
               <motion.textarea
                 data-preview-element="formFields"
+                data-preview-field="message"
                 name="message"
-                placeholder="Comment or message"
+                placeholder={contact.formLabels?.message || "Comment or message"}
                 value={formData.message}
                 onChange={handleChange}
                 rows="4"
@@ -125,7 +135,7 @@ const Contact = () => {
                 className="w-full py-3 rounded-full font-medium text-white bg-[#16A34A] hover:bg-[#15803D] dark:bg-[#7C3AED] dark:hover:bg-[#6D28D9] shadow-md hover:shadow-lg transition-all duration-300"
                   style={getElementTextStyle(textStyles.submitButton)}
               >
-                Submit Message
+                {contact.formLabels?.submitButton || "Submit Message"}
               </motion.button>
 
               {status && (
@@ -146,6 +156,7 @@ const Contact = () => {
                 <motion.a
                   key={idx}
                   data-preview-element="socialIcon"
+                  data-preview-index={idx}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -157,6 +168,8 @@ const Contact = () => {
                 >
                   {link.video ? (
                     <video
+                      data-preview-element="socialVideo"
+                      data-preview-index={idx}
                       src={link.video}
                       autoPlay
                       muted
@@ -164,7 +177,7 @@ const Contact = () => {
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                   ) : (
-                    <span data-preview-element="socialLabel" className={`flex h-full w-full items-center justify-center bg-[#ECFDF5] text-xs font-semibold text-[#166534] dark:bg-[#1E1E2A] dark:text-[#C4B5FD] ${getElementTextClass(textStyles.socialLabel)}`} style={getElementTextStyle(textStyles.socialLabel)}>
+                    <span data-preview-element="socialLabel" data-preview-index={idx} className={`flex h-full w-full items-center justify-center bg-[#ECFDF5] text-xs font-semibold text-[#166534] dark:bg-[#1E1E2A] dark:text-[#C4B5FD] ${getElementTextClass(textStyles.socialLabel)}`} style={getElementTextStyle(textStyles.socialLabel)}>
                       {link.label}
                     </span>
                   )}
