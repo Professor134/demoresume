@@ -1,116 +1,128 @@
 import React from "react";
 import { useInView } from "react-intersection-observer";
-import SolidTriangle from "./SolidTriangle";
-import ImageTriangle from "./ImageTriangle";
 import Typewriter from "./Typewriter";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import { usePortfolio } from "../data/PortfolioContext";
-import { scrollToSection } from "../utils/scrollToSection";
-import { useLenis } from "lenis/react";
 import { getElementTextStyle } from "../utils/textStyles";
 import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 
+function MagneticLabel({ text }) {
+  return Array.from(text).map((letter, index) => (
+    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>
+      {letter === " " ? "\u00a0" : letter}
+    </span>
+  ));
+}
+
 const Hero = () => {
   const portfolio = usePortfolio();
-  const lenis = useLenis();
   const textStyles = portfolio.site.sectionStyles.home.elements;
+  const sharedBackground = [
+    portfolio.site.sectionBackgrounds.home,
+    textStyles.heroVisualPanel?.background,
+    textStyles.heroContentPanel?.background,
+  ].find((background) => background && background.enabled !== false && (background.image || background.video));
   const [ref, inView] = useInView({
     triggerOnce: true,
-    threshold: 0.4,
+    threshold: 0.2,
   });
-  const moveToSection = (id) => {
-    const target = document.getElementById(id);
-    if (lenis && target) lenis.scrollTo(target, { offset: -76, duration: 1.5 });
-    else scrollToSection(id);
-  };
   const primaryButtonUrl = portfolio.hero.primaryButtonUrl || "#projects";
   const secondaryButtonUrl = portfolio.hero.secondaryButtonUrl || "#contact";
-  const handleButtonNavigation = (event, url) => {
-    if (!url.startsWith("#")) return;
-    event.preventDefault();
-    moveToSection(url.slice(1));
-  };
 
   return (
     <section
       ref={ref}
-      className="
-        relative w-full 
-        overflow-hidden 
-        mt-2 
-        px-4 sm:px-6 lg:px-8
-        bg-transparent
-        transition-colors duration-500
-      "
+      className="hero-viewport relative w-full overflow-hidden bg-transparent"
     >
       <div
         data-preview-element="sectionSurface"
         data-section-surface
-        className={`max-w-7xl mx-auto rounded-2xl overflow-hidden shadow-lg border border-emerald-100 dark:border-zinc-800 ${getSectionSurfaceClassName(portfolio.site.sectionStyles.home)}`}
+        className={`mx-auto w-full overflow-hidden bg-white/25 shadow-lg dark:bg-[#161621]/25 ${getSectionSurfaceClassName(portfolio.site.sectionStyles.home)}`}
         style={getSectionSurfaceStyle(portfolio.site.sectionStyles.home)}
       >
-        <SectionSurfaceBackground background={portfolio.site.sectionBackgrounds.home} />
-
-        <div className="flex flex-col lg:flex-row">
+        <SectionSurfaceBackground background={sharedBackground} className="hero-shared-background" />
+        <div className="hero-panel-row flex flex-col md:flex-row">
 
           {/* LEFT SIDE */}
-          <div className="w-full lg:w-[32%] min-h-[260px] lg:min-h-[600px] 
-          bg-emerald-50/20 dark:bg-black/20
-          flex items-center justify-center 
-          p-6 lg:p-8">
-            <img
-              data-preview-element="image"
-              src={portfolio.hero.image || "/media/images/images.webp"}
-              alt={`${portfolio.personal.name} introduction`}
-              className="w-60 sm:w-72 lg:w-full max-w-xs object-contain"
-              style={getElementTextStyle(textStyles.image)}
-            />
+          <div
+          data-preview-element="heroVisualPanel"
+          data-hero-split-panel="left"
+          className="relative isolate flex w-full min-h-[260px] items-center justify-center overflow-hidden bg-transparent p-6 md:min-h-[600px] md:w-[32%] lg:p-8"
+          style={getElementTextStyle(textStyles.heroVisualPanel)}
+          >
+          <div className="hero-magnetic-target magnetic-ripple-target" data-magnetic-target>
+            <Motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.92 }}
+              animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
+              transition={{ duration: 0.9, ease: "easeOut" }}
+            >
+              {portfolio.hero.image ? (
+                <img
+                  data-preview-element="image"
+                  src={portfolio.hero.image}
+                  alt={`${portfolio.personal.name} introduction`}
+                  className="w-60 sm:w-72 lg:w-full max-w-xs object-contain"
+                  style={getElementTextStyle(textStyles.image)}
+                />
+              ) : (
+                <div
+                  data-preview-element="image"
+                  role="img"
+                  aria-label={`${portfolio.personal.name} image placeholder`}
+                  className="hero-image-slot w-60 sm:w-72 lg:w-full max-w-xs"
+                  style={getElementTextStyle(textStyles.image)}
+                />
+              )}
+            </Motion.div>
+          </div>
           </div>
 
           {/* RIGHT SIDE */}
-          <motion.div
-            className="w-full lg:w-[68%] 
-            bg-white/25 dark:bg-zinc-900/25
-            px-6 sm:px-10 lg:px-16 
-            py-12 lg:py-20"
-            initial={{ opacity: 0, x: 100 }}
-            animate={inView ? { opacity: 1, x: 0 } : {}}
-            transition={{ duration: 1 }}
+          <Motion.div
+            data-preview-element="heroContentPanel"
+            data-hero-split-panel="right"
+            className="relative isolate w-full overflow-hidden bg-transparent px-6 py-12 sm:px-10 lg:w-[68%] lg:px-16 lg:py-20"
+            style={getElementTextStyle(textStyles.heroContentPanel)}
           >
-            <div className="flex flex-col justify-center h-full text-center lg:text-left space-y-8">
+            <div className="flex flex-col justify-center space-y-8 text-center lg:text-left">
 
               {/* NAME SECTION */}
-              <motion.div
+              <Motion.div
                 initial={{ opacity: 0, y: -40 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.2 }}
               >
-                <p data-preview-element="greeting" className={`text-3xl sm:text-4xl lg:text-5xl font-semibold
-                text-slate-500 dark:text-zinc-400 ${portfolio.hero.greetingStyle.color ? "custom-text-color" : ""}`} style={getElementTextStyle(portfolio.hero.greetingStyle)}>
-                  {portfolio.hero.greeting}
+                <p data-preview-element="greeting" aria-label={portfolio.hero.greeting} className="text-3xl font-semibold text-slate-500 dark:text-zinc-400 sm:text-4xl lg:text-5xl" style={getElementTextStyle(portfolio.hero.greetingStyle)}>
+                  {Array.from(portfolio.hero.greeting).map((letter, index) => (
+                    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>{letter === " " ? "\u00a0" : letter}</span>
+                  ))}
                 </p>
 
-                <h1 data-preview-element="name" className={`text-4xl sm:text-5xl lg:text-6xl font-bold
-                text-emerald-600 dark:text-violet-500 leading-tight mt-2 ${portfolio.hero.nameStyle.color ? "custom-text-color" : ""}`} style={getElementTextStyle(portfolio.hero.nameStyle)}>
-                  {portfolio.personal.name}
+                <h1 data-preview-element="name" aria-label={portfolio.personal.name} className={`hero-name text-4xl sm:text-5xl lg:text-6xl font-bold
+                text-emerald-600 dark:text-violet-500 leading-tight mt-2`} style={getElementTextStyle(portfolio.hero.nameStyle)}>
+                  {Array.from(portfolio.personal.name).map((letter, index) => (
+                    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-name-letter hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>{letter === " " ? "\u00a0" : letter}</span>
+                  ))}
                 </h1>
-              </motion.div>
+              </Motion.div>
 
               {/* ROLE */}
-              <motion.p
+              <Motion.p
                 data-preview-element="role"
-                className={`text-base sm:text-lg lg:text-xl font-medium
-                  text-slate-600 dark:text-zinc-300 ${portfolio.hero.roleStyle.color ? "custom-text-color" : ""}`}
+                aria-label={portfolio.personal.role}
+                className="text-base font-medium text-slate-600 dark:text-zinc-300 sm:text-lg lg:text-xl"
                 style={getElementTextStyle(portfolio.hero.roleStyle)}
                 initial={{ opacity: 0, y: -20 }}
                 animate={inView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 1.4 }}
               >
-                {portfolio.personal.role}
-              </motion.p>
+                {Array.from(portfolio.personal.role).map((letter, index) => (
+                  <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>{letter === " " ? "\u00a0" : letter}</span>
+                ))}
+              </Motion.p>
 
               {/* DESCRIPTION */}
-              <motion.div
+              <Motion.div
                 className="max-w-2xl mx-auto lg:mx-0 
                 text-sm sm:text-base 
                 text-slate-600 dark:text-zinc-400 
@@ -122,14 +134,14 @@ const Hero = () => {
                 transition={{ duration: 1.6 }}
               >
                 {portfolio.hero.descriptions.map((description, index) => (
-                  <h2 key={`${index}-${description}`}>
+                  <h2 key={`${index}-${description}`} aria-label={description}>
                     <Typewriter text={description} />
                   </h2>
                 ))}
-              </motion.div>
+              </Motion.div>
 
               {/* BUTTONS */}
-              <motion.div
+              <Motion.div
                 className="flex flex-col sm:flex-row 
                 gap-4 pt-4 
                 justify-center lg:justify-start"
@@ -138,8 +150,9 @@ const Hero = () => {
                 transition={{ duration: 1.8 }}
               >
                 {/* PRIMARY */}
-                <motion.a
-                  whileHover={{ scale: 1.05 }}
+                <Motion.a
+                  aria-label={portfolio.hero.primaryButton}
+                  whileHover={{ scale: textStyles.primaryButton?.hoverScale ?? 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   href={primaryButtonUrl}
                   target={primaryButtonUrl.startsWith("#") ? undefined : "_blank"}
@@ -154,14 +167,14 @@ const Hero = () => {
                   shadow-md hover:shadow-lg"
                   data-preview-element="primaryButton"
                   style={getElementTextStyle(textStyles.primaryButton)}
-                  onClick={(event) => handleButtonNavigation(event, primaryButtonUrl)}
                 >
-                  {portfolio.hero.primaryButton}
-                </motion.a>
+                  <MagneticLabel text={portfolio.hero.primaryButton} />
+                </Motion.a>
 
                 {/* SECONDARY */}
-                <motion.a
-                  whileHover={{ scale: 1.05 }}
+                <Motion.a
+                  aria-label={portfolio.hero.secondaryButton}
+                  whileHover={{ scale: textStyles.secondaryButton?.hoverScale ?? 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   href={secondaryButtonUrl}
                   target={secondaryButtonUrl.startsWith("#") ? undefined : "_blank"}
@@ -173,23 +186,15 @@ const Hero = () => {
                   transition-all duration-300"
                   data-preview-element="secondaryButton"
                   style={getElementTextStyle(textStyles.secondaryButton)}
-                  onClick={(event) => handleButtonNavigation(event, secondaryButtonUrl)}
                 >
-                  {portfolio.hero.secondaryButton}
-                </motion.a>
-              </motion.div>
+                  <MagneticLabel text={portfolio.hero.secondaryButton} />
+                </Motion.a>
+              </Motion.div>
             </div>
-          </motion.div>
+          </Motion.div>
         </div>
       </div>
 
-      {/* TRIANGLES - only visible on large screens */}
-      {(portfolio.hero.showSolidTriangle !== false || portfolio.hero.showImageTriangle !== false) && (
-        <div className="hidden lg:block">
-          {portfolio.hero.showSolidTriangle !== false && <SolidTriangle isVisible={inView} data-preview-element="solidTriangle" />}
-          {portfolio.hero.showImageTriangle !== false && <ImageTriangle isVisible={inView} data-preview-element="imageTriangle" />}
-        </div>
-      )}
     </section>
   );
 };

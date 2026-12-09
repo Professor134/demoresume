@@ -1,19 +1,28 @@
 {
   "site": {
     "title": "Parth Chavan | Portfolio",
-    "logoLight": "/media/images/site-logo-Light.png",
-    "logoDark": "/media/images/site-logo-Dark.png",
+    "logoLight": "/media/images/ayo.png",
+    "logoDark": "/media/images/ayo.png",
     "backgroundImage": "",
     "backgroundColor": "",
     "backgroundColorOpacity": 100,
-    "backgroundVideo": "/media/videos/Rainbow_Flare_Nebula_Bg.mp4",
+    "backgroundVideo": "",
     "backgroundVideoOpacity": 0.3,
     "backgroundVideoSpeed": 3,
     "backgroundVideoScroll": true,
-    "backgroundMusic": "",
-    "introVideoSound": false,
+    "sectionVisibility": {
+      "home": true,
+      "profile": true,
+      "skills": true,
+      "projects": true,
+      "certificates": true,
+      "contact": true,
+      "footer": true
+    },
+    "backgroundMusic": "/media/audio/Blinks_sake.mp3",
+    "colorPaletteId": "jet-cherry",
+    "customPalettes": [],
     "dashboardTheme": "light",
-    "dashboardAccent": "#15986b",
     "sectionBackgrounds": {
       "home": {
         "image": "",
@@ -228,21 +237,22 @@
     },
     "navLabels": {
       "home": "Home",
-      "profile": "Profile",
+      "profile": "About",
       "skills": "Skills",
       "projects": "Projects",
       "certificates": "Certificates",
-      "contact": "Contact"
+      "contact": "Contact",
+      "footer": "Footer"
     },
     "themeColors": {
-      "textLight": "#0f172a",
-      "textDark": "#f5f3ff",
-      "mutedLight": "#334155",
-      "mutedDark": "#d4d4d8",
-      "surfaceLight": "#ffffff",
-      "surfaceDark": "#161621",
-      "borderLight": "#d1fae5",
-      "borderDark": "#2e2e3a"
+      "textLight": "#0B0B0C",
+      "textDark": "#F4F4F5",
+      "mutedLight": "#242426",
+      "mutedDark": "#C2C2C5",
+      "surfaceLight": "#8A8D93",
+      "surfaceDark": "#8A8D93",
+      "borderLight": "#C81023",
+      "borderDark": "#C81023"
     },
     "skillRive": "/media/rive/parallax_hero.riv",
     "skillRiveStateMachine": "MainStateMachine",
@@ -250,8 +260,8 @@
     "contactRiveStateMachine": "State Machine 1",
     "introVideo": "/media/videos/ayo.mp4",
     "showIntro": true,
-    "accentLight": "#16a34a",
-    "accentDark": "#7c3aed",
+    "accentLight": "#C81023",
+    "accentDark": "#C81023",
     "projectsTitle": "It's My Work",
     "projectsDescription": "A curated showcase of projects reflecting my development journey.",
     "githubButtonLabel": "🔗 View GitHub Repository",
@@ -262,8 +272,8 @@
       "buttonLabel": "Know More",
       "buttonUrl": ""
     },
-    "mainBackgroundLight": "#f9fefb",
-    "mainBackgroundDark": "#0b0b0f",
+    "mainBackgroundLight": "#8A8D93",
+    "mainBackgroundDark": "#0B0B0C",
     "backgroundImageOpacity": 0.18,
     "navbarStyle": {
       "backgroundLight": "",
@@ -297,7 +307,7 @@
       "fontFamily": "",
       "color": ""
     },
-    "image": "/media/images/images.webp",
+    "image": "/media/images/logos/pintrest.png",
     "descriptions": [
       "Passionate about building interactive web apps and backend systems.",
       "Always exploring new technologies and turning ideas into scalable software."
@@ -455,7 +465,7 @@
         "Bootstrap"
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work.",
-      "bgImage": "/media/images/bg111.png",
+      "bgImage": "",
       "link": "https://your-portfolio.com",
       "includeInResume": true
     },
@@ -468,7 +478,7 @@
         "Rive"
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work.",
-      "bgImage": "/media/images/bg111.png",
+      "bgImage": "",
       "link": "https://your-portfolio.com",
       "includeInResume": true
     },
@@ -481,7 +491,7 @@
         "Bootstrap"
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work.",
-      "bgImage": "/media/images/bg111.png",
+      "bgImage": "",
       "link": "https://your-portfolio.com",
       "includeInResume": true
     },
@@ -495,7 +505,7 @@
         "Bootstrap"
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work.",
-      "bgImage": "/media/images/bg111.png",
+      "bgImage": "",
       "link": "https://your-portfolio.com",
       "includeInResume": true
     },
@@ -509,7 +519,7 @@
         "Bootstrap"
       ],
       "description": "A sleek and responsive portfolio to showcase my skills and work. A sleek and responsive portfolio to showcase my skills and work.",
-      "bgImage": "/media/images/bg111.png",
+      "bgImage": "",
       "link": "https://your-portfolio.com",
       "includeInResume": true
     }
@@ -540,7 +550,7 @@
     ]
   },
   "footer": {
-    "portrait": "/media/images/ayo.png",
+    "portrait": "",
     "quote": "Develop to Learn. Learn to Develop.",
     "description": "Passionate about building impactful digital experiences."
   },

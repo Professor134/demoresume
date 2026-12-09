@@ -1,5 +1,5 @@
 import React, { createElement } from "react";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import {
   FaInstagram,
   FaPinterest,
@@ -24,6 +24,7 @@ const socialIcons = {
 const Footer = () => {
   const portfolio = usePortfolio();
   const { footer, contact, personal } = portfolio;
+  const resumeUrl = portfolio.qrCodes?.resumeUrl || getResumeUrl();
   const textStyles = portfolio.site.sectionStyles.footer.elements;
 
   return (
@@ -31,12 +32,9 @@ const Footer = () => {
       <div className="w-full flex flex-col items-center">
 
         {/* Main Card */}
-        <motion.div
+        <div
           data-preview-element="sectionSurface"
           data-section-surface
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
           className={`w-full bg-white/35 dark:bg-[#161621]/35
           border border-[#D1FAE5] dark:border-[#2E2E3A]
           rounded-2xl shadow-[0_10px_30px_rgba(16,185,129,0.08)] 
@@ -47,7 +45,12 @@ const Footer = () => {
           <SectionSurfaceBackground background={portfolio.site.sectionBackgrounds.footer} />
 
           {/* Left Section */}
-          <div className="flex-1 space-y-2 sm:space-y-3 text-sm sm:text-base">
+          <div
+            data-preview-element="footerInfoPanel"
+            className="relative isolate flex-1 space-y-2 sm:space-y-3 text-sm sm:text-base"
+            style={getElementTextStyle(textStyles.footerInfoPanel)}
+          >
+            <SectionSurfaceBackground background={textStyles.footerInfoPanel?.background} />
             <h3 data-preview-element="name" className={`text-xl font-semibold ${getElementTextClass(textStyles.name)}`} style={getElementTextStyle(textStyles.name)}>{personal.name}</h3>
             <p data-preview-element="role" className={`text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.role)}`} style={getElementTextStyle(textStyles.role)}>{personal.role}</p>
             <p data-preview-element="details" data-preview-field="address" className={`text-[#64748B] dark:text-[#A1A1AA] ${getElementTextClass(textStyles.details)}`} style={getElementTextStyle(textStyles.details)}>{personal.address}</p>
@@ -68,16 +71,29 @@ const Footer = () => {
           <div className="hidden lg:block w-px bg-[#D1FAE5] dark:bg-[#2E2E3A]"></div>
 
           {/* Right Section */}
-          <div className="flex-1 flex flex-col items-center text-center space-y-3 sm:space-y-4">
-            <img
-              data-preview-element="portrait"
-              src={footer.portrait}
-              alt={personal.name}
-              className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover 
-              border-2 border-[#16A34A] dark:border-[#7C3AED]
-              shadow-md transition-transform duration-300 scale-100 hover:scale-105"
-              style={getElementTextStyle(textStyles.portrait)}
-            />
+          <div
+            data-preview-element="footerVisualPanel"
+            className="relative isolate flex-1 flex flex-col items-center text-center space-y-3 sm:space-y-4"
+            style={getElementTextStyle(textStyles.footerVisualPanel)}
+          >
+            <SectionSurfaceBackground background={textStyles.footerVisualPanel?.background} />
+            {footer.portrait ? (
+              <img
+                data-preview-element="portrait"
+                src={footer.portrait}
+                alt={personal.name}
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-[#16A34A] dark:border-[#7C3AED] shadow-md transition-transform duration-300 hover:scale-105"
+                style={getElementTextStyle(textStyles.portrait)}
+              />
+            ) : (
+              <div
+                data-preview-element="portrait"
+                role="img"
+                aria-label={`${personal.name} portrait placeholder`}
+                className="footer-portrait-placeholder w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[#16A34A] dark:border-[#7C3AED]"
+                style={getElementTextStyle(textStyles.portrait)}
+              />
+            )}
             <p data-preview-element="quote" className={`text-sm italic text-[#334155] dark:text-[#D4D4D8] ${getElementTextClass(textStyles.quote)}`} style={getElementTextStyle(textStyles.quote)}>
               {`"${footer.quote}"`}
             </p>
@@ -85,11 +101,15 @@ const Footer = () => {
               {footer.description}
             </p>
             <div className="footer-portfolio-qr">
-              <PortfolioQrCode value={getResumeUrl()} href={getResumeUrl()} image={portfolio.qrCodes?.resumeImage} size={80} className="footer-portfolio-qr-image" title="Open the resume page" />
+              {portfolio.qrCodes?.resumeImage ? (
+                <PortfolioQrCode value={resumeUrl} href={resumeUrl} image={portfolio.qrCodes.resumeImage} size={80} className="footer-portfolio-qr-image" title="Open the resume page" />
+              ) : (
+                <span className="footer-portfolio-qr-image" role="img" aria-label="QR code image placeholder" />
+              )}
               <span>Scan to view my resume</span>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Social Icons */}
         <div className="flex flex-wrap justify-center gap-3 sm:gap-4 mt-8">
@@ -97,7 +117,7 @@ const Footer = () => {
             const label = link.label || "Social";
             const Icon = socialIcons[label.toLowerCase()] ?? FaGithub;
             return (
-            <motion.a
+            <Motion.a
               key={`${label}-${idx}`}
               data-preview-element="footerSocialIcon"
               data-preview-index={idx}
@@ -116,7 +136,7 @@ const Footer = () => {
               title={link.label}
             >
               {createElement(Icon, { size: 22 })}
-            </motion.a>
+            </Motion.a>
             );
           })}
         </div>

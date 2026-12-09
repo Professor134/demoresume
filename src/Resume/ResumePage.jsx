@@ -2,12 +2,13 @@ import { usePortfolio } from "../data/PortfolioContext";
 import PortfolioQrCode from "../components/PortfolioQrCode";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 import { getPortfolioUrl } from "../utils/pageUrls";
-import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
+import { getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 import "./resume.css";
 
 export default function ResumePage({ onReturn }) {
   const portfolio = usePortfolio();
   const { about, skills, projects, certificates, personal, resume, site } = portfolio;
+  const portfolioUrl = portfolio.qrCodes?.portfolioUrl || getPortfolioUrl();
   const resumeSkills = skills.filter((skill) => skill.includeInResume !== false && skill.name?.trim());
   const resumeProjects = projects.filter((project) => project.includeInResume !== false && project.name?.trim());
   const resumeCertificates = certificates.filter((certificate) => certificate.includeInResume !== false && certificate.name?.trim());
@@ -21,14 +22,7 @@ export default function ResumePage({ onReturn }) {
 
   return (
     <main
-      className={`resume-page ${appearance.buttonColor || appearance.buttonBackgroundImage || appearance.buttonBorderRadius || appearance.buttonOpacity !== 100 ? "has-resume-button-background" : ""} ${appearance.buttonTextColor ? "has-resume-button-text" : ""} ${appearance.buttonBackgroundImage ? "has-resume-button-image" : ""}`}
-      style={{
-        "--resume-button-color": appearance.buttonColor || undefined,
-        "--resume-button-text-color": appearance.buttonTextColor || undefined,
-        "--resume-button-image": appearance.buttonBackgroundImage ? `url("${appearance.buttonBackgroundImage}")` : undefined,
-        "--resume-button-radius": appearance.buttonBorderRadius || undefined,
-        "--resume-button-opacity": (appearance.buttonOpacity ?? 100) / 100,
-      }}
+      className="resume-page"
       onClickCapture={playButtonSound}
     >
       <header className="resume-toolbar">
@@ -43,7 +37,7 @@ export default function ResumePage({ onReturn }) {
       <article
         data-preview-element="sectionSurface"
         data-section-surface
-        className={`resume-sheet ${getSectionSurfaceClassName(appearance)}`}
+        className="resume-sheet"
         style={getSectionSurfaceStyle(appearance)}
       >
         <SectionSurfaceBackground background={site.sectionBackgrounds.resume} />
@@ -54,12 +48,16 @@ export default function ResumePage({ onReturn }) {
             <p data-preview-element="body" className={`resume-contact ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)}>
               {[personal.email, personal.phone, personal.address].filter(Boolean).join(" · ")}
             </p>
-            <a data-preview-element="body" className={`resume-portfolio-link ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)} href={getPortfolioUrl()}>
-              Portfolio: {window.location.host}
+            <a data-preview-element="body" className={`resume-portfolio-link ${getElementTextClass(textStyles.body)}`} style={getElementTextStyle(textStyles.body)} href={portfolioUrl}>
+              Portfolio: {portfolioUrl.replace(/^https?:\/\//, "")}
             </a>
           </div>
           <figure className="resume-qr">
-            <PortfolioQrCode value={getPortfolioUrl()} href={getPortfolioUrl()} image={portfolio.qrCodes?.portfolioImage} size={88} className="resume-qr-code" title="Open the portfolio page" />
+            {portfolio.qrCodes?.portfolioImage ? (
+              <PortfolioQrCode value={portfolioUrl} href={portfolioUrl} image={portfolio.qrCodes.portfolioImage} size={88} className="resume-qr-code" title="Open the portfolio page" />
+            ) : (
+              <span className="resume-qr-code" aria-hidden="true" />
+            )}
             <figcaption>Portfolio QR</figcaption>
           </figure>
         </header>
@@ -76,9 +74,12 @@ export default function ResumePage({ onReturn }) {
               {about.experience.map((entry, index) => (
                 <li key={`${entry.period}-${entry.detail}-${index}`}>
                   <div className="resume-entry-heading">
-                    <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{entry.detail}</strong>
-                    {entry.period && <span>{entry.period}</span>}
+                    <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>
+                      {[entry.role || entry.detail, entry.company].filter(Boolean).join(" · ")}
+                    </strong>
+                    {(entry.duration || entry.period || entry.startDate || entry.endDate) && <span>{entry.duration || entry.period || [entry.startDate, entry.endDate].filter(Boolean).join(" – ")}</span>}
                   </div>
+                  {entry.description && <p>{entry.description}</p>}
                 </li>
               ))}
             </ul>
@@ -92,9 +93,12 @@ export default function ResumePage({ onReturn }) {
               {about.education.map((entry, index) => (
                 <li key={`${entry.period}-${entry.detail}-${index}`}>
                   <div className="resume-entry-heading">
-                    <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>{entry.detail}</strong>
-                    {entry.period && <span>{entry.period}</span>}
+                    <strong data-preview-element="body" className={getElementTextClass(textStyles.body)} style={getElementTextStyle(textStyles.body)}>
+                      {[entry.course || entry.detail, entry.institution].filter(Boolean).join(" · ")}
+                    </strong>
+                    {(entry.duration || entry.period || entry.startDate || entry.endDate) && <span>{entry.duration || entry.period || [entry.startDate, entry.endDate].filter(Boolean).join(" – ")}</span>}
                   </div>
+                  {entry.score && <p>{entry.score}</p>}
                 </li>
               ))}
             </ul>

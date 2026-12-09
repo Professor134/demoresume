@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import PcRive from "pc-rive";
 import { usePortfolio } from "../data/PortfolioContext";
 import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
@@ -29,26 +28,21 @@ const SkillShowcase = () => {
           className="absolute"
           style={{ left: `${skill.x}%`, top: `${skill.y}%`, transform: "translate(-50%, -50%)" }}
         >
-          <motion.div
+          <div
+            data-magnetic-skill
             title={`${skill.name} · ${skill.percent}%`}
             aria-label={`${skill.name}, ${skill.percent}%`}
-            className="grid h-12 w-12 place-items-center rounded-2xl bg-transparent p-2 md:h-20 md:w-20"
-            animate={{ y: [0, index % 2 ? 10 : -10, 0], rotate: [0, index % 2 ? -7 : 7, 0] }}
-            transition={{ duration: 3 + (index % 4), delay: (index % 5) * 0.2, repeat: Infinity, ease: "easeInOut" }}
+            className={`skill-badge magnetic-ripple-target ${skill.image ? "grid h-12 w-12 place-items-center rounded-2xl p-2 md:h-20 md:w-20" : "skill-image-placeholder grid h-12 w-12 place-items-center rounded-2xl p-1 text-center text-[10px] font-semibold md:h-20 md:w-20 md:text-xs"}`}
             style={{
               width: skill.size ? `${skill.size}px` : undefined,
               height: skill.size ? `${skill.size}px` : undefined,
-              opacity: 1,
-              background: "transparent",
-              backgroundColor: "transparent",
-              boxShadow: "none",
-              backdropFilter: "none",
-              border: "none",
-              borderRadius: skill.borderRadius || undefined,
+              opacity: Number.isFinite(Number(skill.opacity)) ? Math.min(1, Math.max(0, Number(skill.opacity) / 100)) : 1,
             }}
           >
-            {skill.image && <img src={skill.image} alt={skill.name} className="h-full w-full object-contain" />}
-          </motion.div>
+            {skill.image ? (
+              <img data-preview-element="skillImage" data-preview-index={index} src={skill.image} alt={skill.name} className="h-full w-full object-contain" />
+            ) : <span>{skill.name}</span>}
+          </div>
         </div>
       ))}
     </div>

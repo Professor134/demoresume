@@ -12,9 +12,17 @@ const Typewriter = ({ text, speed = 45 }) => {
     }, speed);
 
     return () => clearInterval(interval);
-  }, [text]);
+  }, [speed, text]);
 
-  return <span>{displayed}</span>;
+  return (
+    <span>
+      {Array.from(displayed).map((letter, index) => (
+        <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>
+          {letter === " " ? "\u00a0" : letter}
+        </span>
+      ))}
+    </span>
+  );
 };
 
 export default Typewriter;

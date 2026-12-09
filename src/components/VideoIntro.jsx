@@ -1,8 +1,28 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function VideoIntro({ onEnd, src, soundEnabled = false }) {
+export default function VideoIntro({ onEnd, src, mobileSrc, soundEnabled = true }) {
   const videoRef = useRef(null);
   const [soundOn, setSoundOn] = useState(Boolean(soundEnabled));
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+  const selectedSrc = isMobile && mobileSrc ? mobileSrc : src;
+  const toggleSound = () => {
+    const video = videoRef.current;
+    const nextSoundOn = !soundOn;
+    setSoundOn(nextSoundOn);
+    if (!video) return;
+    video.muted = !nextSoundOn;
+    if (nextSoundOn) {
+      video.play().catch((error) => console.error("Could not enable introduction video audio:", error));
+    }
+  };
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const updateDevice = (event) => setIsMobile(event.matches);
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener("change", updateDevice);
+    return () => mediaQuery.removeEventListener("change", updateDevice);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -11,8 +31,18 @@ export default function VideoIntro({ onEnd, src, soundEnabled = false }) {
       const tryPlay = async () => {
         try {
           await video.play();
-        } catch (err) {
-          console.error("Autoplay failed:", err);
+        } catch {
+          if (soundOn) {
+            video.muted = true;
+            setSoundOn(false);
+            try {
+              await video.play();
+            } catch (error) {
+              console.error("Could not autoplay the introduction video:", error);
+            }
+          } else {
+            console.error("The introduction video could not autoplay.");
+          }
         }
       };
 
@@ -25,13 +55,14 @@ export default function VideoIntro({ onEnd, src, soundEnabled = false }) {
         video.removeEventListener("ended", onEnd);
       }
     };
-  }, [onEnd]);
+  }, [onEnd, selectedSrc, soundOn]);
 
   return (
     <div className="fixed inset-0 z-50 bg-[var(--bg-main)] flex items-center justify-center w-full h-[100dvh] overflow-hidden">
 
       {/* Video */}
       <video
+        key={selectedSrc || "/media/videos/ayo.mp4"}
         ref={videoRef}
         className="w-full h-full object-cover"
         muted={!soundOn}
@@ -39,33 +70,9 @@ export default function VideoIntro({ onEnd, src, soundEnabled = false }) {
         playsInline
         preload="auto"
       >
-        <source src={src || "/media/videos/ayo.mp4"} type="video/mp4" />
-
-        <button
-          type="button"
-          onClick={async () => {
-            const nextSoundOn = !soundOn;
-            setSoundOn(nextSoundOn);
-            if (!videoRef.current) return;
-            videoRef.current.muted = !nextSoundOn;
-            if (videoRef.current.paused) {
-              try {
-                await videoRef.current.play();
-              } catch (error) {
-                console.error("Could not play the intro video:", error);
-              }
-            }
-          }}
-          aria-pressed={soundOn}
-          className="absolute bottom-6 left-6 sm:bottom-8 sm:left-8 rounded-full border border-white/30 bg-black/50 px-4 py-2 text-xs text-white backdrop-blur-md"
-        >
-          {soundOn ? "Mute intro" : "Enable intro sound"}
-        </button>
+        <source src={selectedSrc || "/media/videos/ayo.mp4"} type="video/mp4" />
         Your browser does not support the video tag.
       </video>
-
-      {/* Subtle Overlay Tint for Theme Feel */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[var(--primary)]/10 via-transparent to-[var(--primary)]/10 pointer-events-none" />
 
       {/* Skip Button */}
       <button
@@ -88,10 +95,18 @@ export default function VideoIntro({ onEnd, src, soundEnabled = false }) {
           transition-all duration-300
           hover:bg-[var(--primary)]
           hover:text-white
-          hover:shadow-[0_0_20px_rgba(124,58,237,0.35)]
+          hover:shadow-[0_0_20px_rgba(200,16,35,0.35)]
         "
       >
         Skip Intro
+      </button>
+      <button
+        type="button"
+        onClick={toggleSound}
+        aria-label={soundOn ? "Mute intro video audio" : "Enable intro video audio"}
+        className="absolute bottom-6 left-6 rounded-full border border-white/40 bg-black/55 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-md transition-colors hover:bg-black/75 sm:bottom-8 sm:left-8"
+      >
+        {soundOn ? "Mute sound" : "Enable sound"}
       </button>
     </div>
   );

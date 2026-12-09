@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./Hero/Hero";
 import BgBlur from "./components/BgBlur";
@@ -9,18 +9,18 @@ import VideoIntro from "./components/VideoIntro";
 import Footer from "./Hero/Footer";
 import ProjectArea from "./Projectpage/ProjectArea";
 import CertificatesSection from "./Certificates/CertificatesSection";
-import AdminPortal from "./admin/AdminPortal";
-import ResumePage from "./Resume/ResumePage";
 import { PortfolioContext } from "./data/PortfolioContext";
 import { defaultPortfolio, mergePortfolio } from "./data/portfolio";
+import { getColorPalette, getPaletteContrastColor, getPaletteThemeVariables } from "./data/colorPalettes";
 import PortfolioSection from "./components/PortfolioSection";
-import { ReactLenis } from "lenis/react";
-import "lenis/dist/lenis.css";
+import CinematicEffects from "./components/CinematicEffects";
 
 const PORTFOLIO_DRAFT_KEY = "portfolio-draft";
 const PORTFOLIO_DRAFT_DATABASE = "portfolio-drafts";
 const PORTFOLIO_DRAFT_STORE = "drafts";
 const NAMED_DRAFT_PREFIX = "named:";
+const AdminPortal = React.lazy(() => import("./admin/AdminPortal"));
+const ResumePage = React.lazy(() => import("./Resume/ResumePage"));
 
 function openPortfolioDraftDatabase() {
   if (!window.indexedDB) {
@@ -188,55 +188,29 @@ function ScrollBackgroundVideo({ src, opacity, speed, scrollEnabled }) {
       autoPlay={!scrollEnabled}
       loop={!scrollEnabled}
       aria-hidden="true"
-      style={{ opacity: Math.min(0.65, Math.max(0, Number(opacity) || 0)) }}
+      style={{ opacity: Math.min(1, Math.max(0, Number(opacity) || 0)) }}
     />
-  );
-}
-
-function BackgroundMusic({ src }) {
-  const audioRef = React.useRef(null);
-  const [playing, setPlaying] = useState(false);
-
-  if (!src) return null;
-
-  const togglePlayback = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (playing) {
-      audio.pause();
-      setPlaying(false);
-      return;
-    }
-    try {
-      await audio.play();
-      setPlaying(true);
-    } catch (error) {
-      console.error("Could not play the background music:", error);
-    }
-  };
-
-  return (
-    <div className="portfolio-audio-control">
-      <audio ref={audioRef} src={src} loop preload="none" onPause={() => setPlaying(false)} />
-      <button type="button" onClick={togglePlayback} aria-pressed={playing}>
-        {playing ? "Pause music" : "Play music"}
-      </button>
-    </div>
   );
 }
 
 function App() {
   const [portfolio, setPortfolio] = useState(defaultPortfolio);
+  const backgroundMusicRef = useRef(null);
   const [isDarkTheme, setIsDarkTheme] = useState(() => {
     const savedTheme = localStorage.getItem("theme");
     return savedTheme ? savedTheme === "dark" : document.documentElement.classList.contains("dark");
   });
-  const [showIntro, setShowIntro] = useState(defaultPortfolio.site.showIntro);
+  const [showIntro, setShowIntro] = useState(
+    () => defaultPortfolio.site.showIntro && sessionStorage.getItem("portfolio-intro-seen") !== "true"
+  );
   const [adminOpen, setAdminOpen] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(() => new URLSearchParams(window.location.search).get("page") === "resume");
   const [draftError, setDraftError] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [draftEnabled, setDraftEnabled] = useState(false);
+  const musicSource = portfolio.site.backgroundMusic;
+  const palette = getColorPalette(portfolio.site);
+  const paletteVariables = getPaletteThemeVariables(palette);
 
   useEffect(() => {
     const portfolioIsDark = isDarkTheme && !resumeOpen;
@@ -244,6 +218,29 @@ function App() {
     document.documentElement.classList.toggle("light", !portfolioIsDark);
     localStorage.setItem("theme", isDarkTheme ? "dark" : "light");
   }, [isDarkTheme, resumeOpen]);
+
+  useEffect(() => {
+    const audio = backgroundMusicRef.current;
+    if (!audio || !musicSource || !hydrated || showIntro || adminOpen || resumeOpen) {
+      audio?.pause();
+      return undefined;
+    }
+
+    audio.volume = 0.3;
+    const startMusic = () => {
+      audio.play().catch((error) => {
+        if (error.name !== "AbortError") console.info("Background music autoplay needs a browser gesture.", error);
+      });
+    };
+    startMusic();
+    window.addEventListener("pointerdown", startMusic, { once: true });
+    window.addEventListener("keydown", startMusic, { once: true });
+    return () => {
+      window.removeEventListener("pointerdown", startMusic);
+      window.removeEventListener("keydown", startMusic);
+      audio.pause();
+    };
+  }, [adminOpen, hydrated, musicSource, resumeOpen, showIntro]);
 
   useEffect(() => {
     let active = true;
@@ -255,18 +252,11 @@ function App() {
         if (active) setDraftError(`Could not read the saved draft: ${error.message}`);
       }
 
-      if (!savedDraft) {
-        try {
-          const legacyDraft = localStorage.getItem(PORTFOLIO_DRAFT_KEY);
-          if (legacyDraft) savedDraft = JSON.parse(legacyDraft);
-        } catch (error) {
-          if (active) setDraftError(`Could not read the saved draft: ${error.message}`);
-        }
-      }
-
       if (!active) return;
       if (savedDraft) {
-        setPortfolio(mergePortfolio(savedDraft));
+        const nextPortfolio = mergePortfolio(savedDraft);
+        setPortfolio(nextPortfolio);
+        setShowIntro(Boolean(nextPortfolio.site.showIntro) && sessionStorage.getItem("portfolio-intro-seen") !== "true");
         setDraftEnabled(true);
         setHydrated(true);
         return;
@@ -276,7 +266,11 @@ function App() {
         const response = await fetch(`${import.meta.env.BASE_URL}portfolio.json`);
         if (!response.ok) throw new Error(`Content file returned ${response.status}`);
         const content = await response.json();
-        if (active) setPortfolio(mergePortfolio(content));
+        if (active) {
+          const nextPortfolio = mergePortfolio(content);
+          setPortfolio(nextPortfolio);
+          setShowIntro(Boolean(nextPortfolio.site.showIntro) && sessionStorage.getItem("portfolio-intro-seen") !== "true");
+        }
       } catch (error) {
         if (active) setDraftError(`Could not load portfolio.json; showing built-in content. ${error.message}`);
       } finally {
@@ -309,18 +303,23 @@ function App() {
 
   useEffect(() => {
     document.title = portfolio.site.title || defaultPortfolio.site.title;
-    document.documentElement.style.setProperty("--portfolio-accent-light", portfolio.site.accentLight || "#16a34a");
-    document.documentElement.style.setProperty("--portfolio-accent-dark", portfolio.site.accentDark || "#7c3aed");
-    Object.entries(portfolio.site.themeColors).forEach(([name, value]) => {
-      document.documentElement.style.setProperty(`--portfolio-${name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`, value);
-    });
     const favicon = document.querySelector('link[rel="icon"]');
     if (favicon && portfolio.site.logoLight) favicon.href = portfolio.site.logoLight;
-  }, [portfolio.site.accentDark, portfolio.site.accentLight, portfolio.site.logoLight, portfolio.site.themeColors, portfolio.site.title]);
+  }, [portfolio.site.logoLight, portfolio.site.title]);
 
-  const handleVideoEnd = () => {
+  useEffect(() => {
+    if (!hydrated || showIntro || adminOpen || resumeOpen || !window.location.hash) return undefined;
+    const sectionId = window.location.hash.slice(1);
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [adminOpen, hydrated, portfolio.site.sectionVisibility, resumeOpen, showIntro]);
+
+  const handleVideoEnd = useCallback(() => {
+    sessionStorage.setItem("portfolio-intro-seen", "true");
     setShowIntro(false);
-  };
+  }, []);
 
   const handlePortfolioChange = (nextPortfolio) => {
     setDraftEnabled(true);
@@ -333,69 +332,99 @@ function App() {
     setShowIntro(false);
     setResumeOpen(false);
   };
+  const isSectionVisible = (section) => portfolio.site.sectionVisibility?.[section] !== false;
+  const hasVisiblePortfolioSections = ["home", "profile", "skills", "projects", "certificates", "contact", "footer"]
+    .some(isSectionVisible);
 
   return (
-      <ReactLenis root options={{ autoRaf: true, lerp: 0.075, smoothWheel: true, wheelMultiplier: 0.8, touchMultiplier: 1.35 }}>
         <PortfolioContext.Provider value={portfolio}>
           <div
             className={`portfolio-shell relative w-full min-h-screen ${adminOpen ? "" : "bg-[var(--bg-main)] text-[var(--text-main)]"} transition-colors duration-500`}
-            style={adminOpen
-              ? { backgroundColor: "#f5f7fb" }
-              : portfolio.site.backgroundColor
-                ? { backgroundColor: `color-mix(in srgb, ${portfolio.site.backgroundColor} ${portfolio.site.backgroundColorOpacity ?? 100}%, transparent)` }
-                : undefined}
+            style={{
+              ...paletteVariables,
+              "--portfolio-font-family": portfolio.site.fontFamily || defaultPortfolio.site.fontFamily,
+              "--resume-font-family": portfolio.site.resumeFontFamily || defaultPortfolio.site.resumeFontFamily,
+              fontFamily: portfolio.site.fontFamily || defaultPortfolio.site.fontFamily,
+              "--bg-main": isDarkTheme ? palette.base : palette.surface,
+              "--text-main": getPaletteContrastColor(isDarkTheme ? palette.base : palette.surface),
+              backgroundColor: adminOpen ? "#f5f7fb" : undefined,
+            }}
           >
+            {!adminOpen && !resumeOpen && !showIntro && <CinematicEffects />}
             {!adminOpen && (
               <>
-                <ScrollBackgroundVideo
-                  src={portfolio.site.backgroundVideo}
-                  opacity={portfolio.site.backgroundVideoOpacity}
-                  speed={portfolio.site.backgroundVideoSpeed}
-                  scrollEnabled={portfolio.site.backgroundVideoScroll !== false}
-                />
-                {portfolio.site.backgroundImage && (
-                  <div className="portfolio-site-background" style={{ backgroundImage: `url("${portfolio.site.backgroundImage}")` }} />
+                {!resumeOpen && (
+                  <audio
+                    ref={backgroundMusicRef}
+                    src={musicSource || undefined}
+                    loop
+                    preload="auto"
+                    aria-hidden="true"
+                    className="sr-only"
+                  />
                 )}
-                {!resumeOpen && <BackgroundMusic src={portfolio.site.backgroundMusic} />}
+                <ScrollBackgroundVideo
+                  src={portfolio.site.backgroundEnabled && portfolio.site.backgroundType === "video" ? portfolio.site.backgroundVideo : ""}
+                      opacity={(portfolio.site.backgroundOpacity ?? 18) / 100}
+                  speed={portfolio.site.backgroundVideoSpeed}
+                      scrollEnabled={portfolio.site.backgroundVideoScroll !== false}
+                />
+                    {portfolio.site.backgroundEnabled && portfolio.site.backgroundType === "image" && portfolio.site.backgroundImage && (
+                      <div
+                        className="portfolio-site-background"
+                        style={{
+                          backgroundImage: `url("${portfolio.site.backgroundImage}")`,
+                          opacity: (portfolio.site.backgroundOpacity ?? 18) / 100,
+                          backgroundPosition: portfolio.site.backgroundPosition || "center",
+                          backgroundSize: portfolio.site.backgroundSize || "cover",
+                        }}
+                      />
+                )}
               </>
             )}
             {adminOpen ? (
-              <AdminPortal
-                portfolio={portfolio}
-                onChange={handlePortfolioChange}
-                onClose={() => setAdminOpen(false)}
-                draftError={draftError}
-                hasLocalDraft={draftEnabled}
-                isDarkTheme={isDarkTheme}
-                onThemeChange={setIsDarkTheme}
-                listDrafts={readNamedPortfolioDrafts}
-                saveDraft={writeNamedPortfolioDraft}
-                deleteDraft={deleteNamedPortfolioDraft}
-              />
+              <React.Suspense fallback={<div className="app-lazy-loading" role="status">Loading dashboard…</div>}>
+                <AdminPortal
+                  portfolio={portfolio}
+                  onChange={handlePortfolioChange}
+                  onClose={() => setAdminOpen(false)}
+                  draftError={draftError}
+                  hasLocalDraft={draftEnabled}
+                  isDarkTheme={isDarkTheme}
+                  onThemeChange={setIsDarkTheme}
+                  listDrafts={readNamedPortfolioDrafts}
+                  saveDraft={writeNamedPortfolioDraft}
+                  deleteDraft={deleteNamedPortfolioDraft}
+                />
+              </React.Suspense>
             ) : resumeOpen ? (
-              <ResumePage onReturn={returnToPortfolio} />
+              <React.Suspense fallback={<div className="app-lazy-loading" role="status">Loading resume…</div>}>
+                <ResumePage onReturn={returnToPortfolio} />
+              </React.Suspense>
             ) : showIntro && portfolio.site.showIntro ? (
-              <VideoIntro onEnd={handleVideoEnd} src={portfolio.site.introVideo} soundEnabled={portfolio.site.introVideoSound} />
+              <VideoIntro onEnd={handleVideoEnd} src={portfolio.site.introVideo} mobileSrc={portfolio.site.introVideoMobile} />
             ) : (
               <>
                 <BgBlur />
                 <div className="sticky top-0 z-50 backdrop-blur-md bg-white/60 dark:bg-black/40 border-b border-[var(--border)] w-full">
                   <Navbar onAdminOpen={() => setAdminOpen(true)} />
                 </div>
-                <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                  <PortfolioSection id="home" appearance={portfolio.site.sectionStyles.home} className="pt-16 md:pt-24 pb-8"><Hero /></PortfolioSection>
-                  <PortfolioSection id="profile" appearance={portfolio.site.sectionStyles.profile} className="py-8 md:py-10"><Profile /></PortfolioSection>
-                  <PortfolioSection id="skills" appearance={portfolio.site.sectionStyles.skills} className="py-3 md:py-4"><SkillShowcase /></PortfolioSection>
-                  <PortfolioSection id="projects" appearance={portfolio.site.sectionStyles.projects} className="py-8 md:py-10"><ProjectArea /></PortfolioSection>
-                  <PortfolioSection id="certificates" appearance={portfolio.site.sectionStyles.certificates} className="py-8 md:py-10"><CertificatesSection /></PortfolioSection>
-                  <PortfolioSection id="contact" appearance={portfolio.site.sectionStyles.contact} className="py-8 md:py-10"><Contact /></PortfolioSection>
-                  <PortfolioSection id="footer" appearance={portfolio.site.sectionStyles.footer} className="pt-8 pb-4"><Footer /></PortfolioSection>
+                <main className="relative z-10 w-full mx-auto px-0">
+                  {isSectionVisible("home") && <PortfolioSection id="home" appearance={portfolio.site.sectionStyles.home} className="hero-section !m-0 !w-full"><Hero /></PortfolioSection>}
+                  {isSectionVisible("profile") && <PortfolioSection id="profile" appearance={portfolio.site.sectionStyles.profile} className="py-8 md:py-10"><Profile /></PortfolioSection>}
+                  {isSectionVisible("skills") && <PortfolioSection id="skills" appearance={portfolio.site.sectionStyles.skills} className="py-3 md:py-4"><SkillShowcase /></PortfolioSection>}
+                  {isSectionVisible("projects") && <PortfolioSection id="projects" appearance={portfolio.site.sectionStyles.projects} className="py-8 md:py-10"><ProjectArea /></PortfolioSection>}
+                  {isSectionVisible("certificates") && <PortfolioSection id="certificates" appearance={portfolio.site.sectionStyles.certificates} className="py-8 md:py-10"><CertificatesSection /></PortfolioSection>}
+                  {isSectionVisible("contact") && <PortfolioSection id="contact" appearance={portfolio.site.sectionStyles.contact} className="py-8 md:py-10"><Contact /></PortfolioSection>}
+                  {isSectionVisible("footer") && <PortfolioSection id="footer" appearance={portfolio.site.sectionStyles.footer} className="pt-8 pb-4"><Footer /></PortfolioSection>}
                 </main>
+                {!hasVisiblePortfolioSections && portfolio.site.backgroundVideo && portfolio.site.backgroundVideoScroll !== false && (
+                  <div className="portfolio-video-scroll-runway" aria-hidden="true" />
+                )}
               </>
             )}
           </div>
         </PortfolioContext.Provider>
-      </ReactLenis>
   );
 }
 

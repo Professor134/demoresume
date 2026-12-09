@@ -22,25 +22,6 @@
   z-index: 1;
 }
 
-.resume-page.has-resume-button-background .resume-action-button {
-  background: var(--resume-button-color) !important;
-}
-
-.resume-action-button {
-  border-radius: var(--resume-button-radius, 999px);
-  opacity: var(--resume-button-opacity, 1);
-}
-
-.resume-page.has-resume-button-text .resume-action-button {
-  color: var(--resume-button-text-color) !important;
-}
-
-.resume-page.has-resume-button-image .resume-action-button {
-  background-image: var(--resume-button-image) !important;
-  background-position: center;
-  background-size: cover;
-}
-
 .resume-toolbar {
   display: flex;
   justify-content: flex-end;
@@ -50,10 +31,10 @@
 }
 
 .resume-action-button {
-  border: 1px solid #16a34a;
+  border: 1px solid var(--portfolio-accent);
   border-radius: 999px;
-  background: #16a34a;
-  color: #fff;
+  background: var(--portfolio-accent);
+  color: var(--portfolio-on-accent);
   padding: 10px 16px;
   cursor: pointer;
   font: inherit;
@@ -69,13 +50,12 @@
   box-sizing: border-box;
   width: min(100%, 900px);
   margin: 0 auto;
-  border: 1px solid rgba(148, 163, 184, .35);
+  border: 1px solid color-mix(in srgb, var(--portfolio-accent) 32%, transparent);
   border-radius: 12px;
-  background: #fff;
-  color: #172033;
+  background: color-mix(in srgb, var(--portfolio-surface-light) 70%, transparent);
+  color: var(--portfolio-text-light);
   padding: clamp(24px, 5vw, 52px);
-  box-shadow: 0 18px 50px rgba(15, 23, 42, .12);
-  font-family: Arial, Helvetica, sans-serif;
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--portfolio-base) 22%, transparent);
 }
 
 .resume-heading {
@@ -83,7 +63,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 24px;
-  border-bottom: 2px solid #d6e5ec;
+  border-bottom: 2px solid color-mix(in srgb, var(--portfolio-accent) 62%, transparent);
   padding-bottom: 18px;
 }
 
@@ -96,7 +76,7 @@
 
 .resume-role {
   margin: 10px 0 12px;
-  color: #4c6471;
+  color: var(--portfolio-muted-light);
   font-size: 16px;
   font-weight: 700;
 }
@@ -104,13 +84,13 @@
 .resume-contact,
 .resume-portfolio-link {
   margin: 5px 0;
-  color: #34495e;
+  color: var(--portfolio-muted-light);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
 
 .resume-sheet a {
-  color: #225d81;
+  color: var(--portfolio-accent);
   text-decoration: none;
   overflow-wrap: anywhere;
 }
@@ -126,9 +106,9 @@
   width: 88px;
   height: 88px;
   place-items: center;
-  border: 1px solid #b7cbd4;
+  border: 1px solid color-mix(in srgb, var(--portfolio-accent) 42%, transparent);
   object-fit: contain;
-  background-color: #fff;
+  background-color: var(--portfolio-surface-light);
   object-fit: contain;
 }
 
@@ -144,9 +124,9 @@
 
 .resume-sheet h2 {
   margin: 0 0 9px;
-  border-bottom: 1px solid #dce5e9;
+  border-bottom: 1px solid color-mix(in srgb, var(--portfolio-accent) 42%, transparent);
   padding-bottom: 5px;
-  color: #26749a;
+  color: var(--portfolio-accent);
   font-size: 14px;
   letter-spacing: .06em;
   text-transform: uppercase;
@@ -175,7 +155,7 @@
 .resume-entry-heading > span {
   flex: 0 0 auto;
   margin-left: 10px;
-  color: #526977;
+  color: var(--portfolio-muted-light);
   font-size: 11px;
 }
 
@@ -187,7 +167,7 @@
 }
 
 .resume-project-tags {
-  color: #526977;
+  color: var(--portfolio-muted-light);
 }
 
 .resume-sheet section,
@@ -237,8 +217,7 @@
   }
 
   .resume-toolbar,
-  .theme-lamp-switch,
-  .portfolio-audio-control {
+  .theme-lamp-switch {
     display: none !important;
   }
 

@@ -1,29 +1,49 @@
 export const defaultPortfolio = {
   site: {
     title: "Parth Chavan | Portfolio",
-    logoLight: "",
-    logoDark: "",
+    fontFamily: "Georgia, serif",
+    resumeFontFamily: "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif",
+    colorPaletteId: "jet-cherry",
+    customPalettes: [],
+    logoLight: "/media/images/ayo.png",
+    logoDark: "/media/images/ayo.png",
+    backgroundEnabled: false,
+    backgroundType: "image",
     backgroundImage: "",
     backgroundColor: "",
     backgroundColorOpacity: 100,
+    backgroundOpacity: 18,
+    backgroundBorderWidth: 0,
+    backgroundBorderColor: "#C81023",
+    backgroundPosition: "center",
+    backgroundSize: "cover",
     backgroundVideo: "",
     backgroundVideoOpacity: 0.18,
     backgroundVideoSpeed: 1,
     backgroundVideoScroll: true,
-    backgroundMusic: "",
-    introVideoSound: false,
+    sectionVisibility: {
+      home: true,
+      profile: true,
+      skills: true,
+      projects: true,
+      certificates: true,
+      contact: true,
+      footer: true,
+    },
+    backgroundMusic: "/media/audio/Blinks_sake.mp3",
     dashboardTheme: "light",
-    dashboardAccent: "#15986b",
+    mainBackgroundLight: "#8A8D93",
+    mainBackgroundDark: "#0B0B0C",
     sectionBackgrounds: {
-      home: { image: "", video: "", opacity: 0.24 },
-      profile: { image: "", video: "", opacity: 0.24 },
-      skills: { image: "", video: "", opacity: 0.24 },
-      projects: { image: "", video: "", opacity: 0.24 },
-      contact: { image: "", video: "", opacity: 0.24 },
-      certificates: { image: "", video: "", opacity: 0.24 },
-      footer: { image: "", video: "", opacity: 0.24 },
-      navbar: { image: "", video: "", opacity: 0.24 },
-      resume: { image: "", video: "", opacity: 0.24 },
+      home: { enabled: false, image: "", video: "", opacity: 0.24 },
+      profile: { enabled: false, image: "", video: "", opacity: 0.24 },
+      skills: { enabled: false, image: "", video: "", opacity: 0.24 },
+      projects: { enabled: false, image: "", video: "", opacity: 0.24 },
+      contact: { enabled: false, image: "", video: "", opacity: 0.24 },
+      certificates: { enabled: false, image: "", video: "", opacity: 0.24 },
+      footer: { enabled: false, image: "", video: "", opacity: 0.24 },
+      navbar: { enabled: false, image: "", video: "", opacity: 0.24 },
+      resume: { enabled: false, image: "", video: "", opacity: 0.24 },
     },
     sectionStyles: Object.fromEntries(
       ["home", "profile", "skills", "projects", "certificates", "contact", "footer", "navbar", "resume"].map((section) => [
@@ -49,30 +69,32 @@ export const defaultPortfolio = {
     ),
     navLabels: {
       home: "Home",
-      profile: "Profile",
+      profile: "About",
       skills: "Skills",
       projects: "Projects",
       certificates: "Certificates",
       contact: "Contact",
+      footer: "Footer",
     },
     themeColors: {
-      textLight: "#0f172a",
-      textDark: "#f5f3ff",
-      mutedLight: "#334155",
-      mutedDark: "#d4d4d8",
-      surfaceLight: "#ffffff",
-      surfaceDark: "#161621",
-      borderLight: "#d1fae5",
-      borderDark: "#2e2e3a",
+      textLight: "#0B0B0C",
+      textDark: "#F4F4F5",
+      mutedLight: "#242426",
+      mutedDark: "#C2C2C5",
+      surfaceLight: "#8A8D93",
+      surfaceDark: "#8A8D93",
+      borderLight: "#C81023",
+      borderDark: "#C81023",
     },
     skillRive: "/media/rive/parallax_hero.riv",
     skillRiveStateMachine: "MainStateMachine",
     contactRive: "/media/rive/contact.riv",
     contactRiveStateMachine: "State Machine 1",
     introVideo: "/media/videos/ayo.mp4",
+    introVideoMobile: "",
     showIntro: true,
-    accentLight: "#16a34a",
-    accentDark: "#7c3aed",
+    accentLight: "#C81023",
+    accentDark: "#C81023",
     projectsTitle: "It's My Work",
     projectsDescription: "A curated showcase of projects reflecting my development journey.",
     githubButtonLabel: "🔗 View GitHub Repository",
@@ -97,12 +119,10 @@ export const defaultPortfolio = {
   },
   hero: {
     greeting: "Hi, I'm",
-    showSolidTriangle: true,
-    showImageTriangle: true,
     greetingStyle: { fontSize: "", fontFamily: "", color: "" },
     nameStyle: { fontSize: "", fontFamily: "", color: "" },
     roleStyle: { fontSize: "", fontFamily: "", color: "" },
-    image: "/media/images/images.webp",
+    image: "",
     descriptions: [
       "Passionate about building interactive web apps and backend systems.",
       "Always exploring new technologies and turning ideas into scalable software.",
@@ -117,6 +137,8 @@ export const defaultPortfolio = {
     heading: "Who is Parth Chavan?",
     educationTitle: "Education",
     experienceTitle: "Experience",
+    portrait: "/media/images/ayo.png",
+    portraitBackground: "",
     description:
       "I’m a passionate developer with a knack for creating smooth, modern, and interactive web experiences. Whether it's building elegant UIs or architecting efficient backends, I thrive on turning ideas into reality. I value clean code, thoughtful design, and continuous learning.",
     education: [
@@ -146,28 +168,28 @@ export const defaultPortfolio = {
       name: "Portfolio",
       tags: ["React", "Tailwind", "Framer Motion", "Rive"],
       description: "A sleek and responsive portfolio to showcase my skills and work.",
-      bgImage: "/media/images/bg111.png",
+      bgImage: "",
       link: "https://your-portfolio.com",
     },
     {
       name: "Website",
       tags: ["React", "Tailwind", "Framer Motion", "Rive", "Bootstrap"],
       description: "A sleek and responsive portfolio to showcase my skills and work.",
-      bgImage: "/media/images/bg111.png",
+      bgImage: "",
       link: "https://your-portfolio.com",
     },
     {
       name: "Poio Website",
       tags: ["React", "Tailwind", "Framer Motion", "Bootstrap"],
       description: "A sleek and responsive portfolio to showcase my skills and work.",
-      bgImage: "/media/images/bg111.png",
+      bgImage: "",
       link: "https://your-portfolio.com",
     },
     {
       name: "Portfolio Website",
       tags: ["React", "Tailwind", "Framer Motion", "Rive", "Bootstrap"],
       description: "A sleek and responsive portfolio to showcase my skills and work.",
-      bgImage: "/media/images/bg111.png",
+      bgImage: "",
       link: "https://your-portfolio.com",
     },
     {
@@ -175,7 +197,7 @@ export const defaultPortfolio = {
       tags: ["React", "Tailwind", "Framer Motion", "Rive", "Bootstrap"],
       description:
         "A sleek and responsive portfolio to showcase my skills and work. A sleek and responsive portfolio to showcase my skills and work.",
-      bgImage: "/media/images/bg111.png",
+      bgImage: "",
       link: "https://your-portfolio.com",
     },
   ],
@@ -184,6 +206,7 @@ export const defaultPortfolio = {
     formLabels: {
       fullName: "Full Name",
       email: "Email",
+      subject: "Subject",
       message: "Comment or message",
       submitButton: "Submit Message",
     },
@@ -203,7 +226,7 @@ export const defaultPortfolio = {
     ],
   },
   footer: {
-    portrait: "/media/images/ayo.png",
+    portrait: "",
     quote: "Develop to Learn. Learn to Develop.",
     description: "Passionate about building impactful digital experiences.",
   },
@@ -211,8 +234,9 @@ export const defaultPortfolio = {
     summary: "",
   },
   qrCodes: {
-    portfolioImage: "/media/images/portfolio_qrcode.svg",
+    portfolioImage: "",
     resumeImage: "",
+    portfolioUrl: "",
   },
   certificateSection: {
     eyebrow: "Check Out",
@@ -259,6 +283,26 @@ export function mergePortfolio(value) {
   if (!value || typeof value !== "object") return defaultPortfolio;
   const migratedValue = migrateLegacyAssetPaths(value);
   const savedSite = { ...(migratedValue.site ?? {}) };
+  if (savedSite.colorPaletteId === "ink-coral") {
+    savedSite.colorPaletteId = "jet-cherry";
+    savedSite.mainBackgroundLight = "#8A8D93";
+    savedSite.mainBackgroundDark = "#0B0B0C";
+    savedSite.accentLight = "#C81023";
+    savedSite.accentDark = "#C81023";
+    savedSite.themeColors = {
+      ...(savedSite.themeColors ?? {}),
+      textLight: "#0B0B0C",
+      textDark: "#F4F4F5",
+      mutedLight: "#242426",
+      mutedDark: "#C2C2C5",
+      surfaceLight: "#8A8D93",
+      surfaceDark: "#8A8D93",
+      borderLight: "#C81023",
+      borderDark: "#C81023",
+    };
+  }
+  savedSite.logoLight = savedSite.logoLight ?? savedSite.logoDark ?? defaultPortfolio.site.logoLight;
+  savedSite.logoDark = savedSite.logoLight;
   delete savedSite.themeSwitchRive;
   delete savedSite.themeSwitchStateMachine;
   const savedPersonal = migratedValue.personal ?? {};
@@ -307,12 +351,32 @@ export function mergePortfolio(value) {
     site: {
       ...defaultPortfolio.site,
       ...savedSite,
+      fontFamily: savedSite.fontFamily || defaultPortfolio.site.fontFamily,
+      resumeFontFamily: savedSite.resumeFontFamily || defaultPortfolio.site.resumeFontFamily,
+      backgroundMusic: savedSite.backgroundMusic || defaultPortfolio.site.backgroundMusic,
+      backgroundType: savedSite.backgroundType
+        ?? (savedSite.backgroundVideo ? "video" : savedSite.backgroundColor ? "color" : "image"),
+      backgroundOpacity: savedSite.backgroundOpacity
+        ?? (savedSite.backgroundColor
+          ? savedSite.backgroundColorOpacity ?? 100
+          : savedSite.backgroundVideo
+            ? Math.round((savedSite.backgroundVideoOpacity ?? 0.18) * 100)
+            : 18),
       accentLight: savedSite.accentLight ?? savedSite.accent ?? defaultPortfolio.site.accentLight,
       accentDark: savedSite.accentDark ?? defaultPortfolio.site.accentDark,
+      sectionVisibility: {
+        ...defaultPortfolio.site.sectionVisibility,
+        ...(savedSite.sectionVisibility ?? {}),
+      },
       sectionBackgrounds: Object.fromEntries(
         Object.entries(defaultPortfolio.site.sectionBackgrounds).map(([section, defaults]) => [
           section,
-          { ...defaults, ...(savedSite.sectionBackgrounds?.[section] ?? {}) },
+          {
+            ...defaults,
+            ...(savedSite.sectionBackgrounds?.[section] ?? {}),
+            enabled: savedSite.sectionBackgrounds?.[section]?.enabled
+              ?? Boolean(savedSite.sectionBackgrounds?.[section]?.image || savedSite.sectionBackgrounds?.[section]?.video || savedSite.sectionBackgrounds?.[section]?.color),
+          },
         ])
       ),
       sectionStyles: Object.fromEntries(
@@ -327,6 +391,7 @@ export function mergePortfolio(value) {
       ),
       navLabels: { ...defaultPortfolio.site.navLabels, ...(savedSite.navLabels ?? {}) },
       themeColors: { ...defaultPortfolio.site.themeColors, ...(savedSite.themeColors ?? {}) },
+      customPalettes: Array.isArray(savedSite.customPalettes) ? savedSite.customPalettes : [],
     },
     hero,
     about: { ...defaultPortfolio.about, ...migratedValue.about },
@@ -367,11 +432,22 @@ export function mergePortfolio(value) {
   });
 
   const mainBackground = {};
-  if (mergedPortfolio.site.backgroundVideo) {
+  const savedBackground = migratedValue.site ?? {};
+  const mainBackgroundEnabled = savedBackground.backgroundEnabled
+    ?? Boolean(savedBackground.backgroundVideo || savedBackground.backgroundImage || savedBackground.backgroundColor);
+  if (!mainBackgroundEnabled) {
+    mainBackground.backgroundImage = "";
+    mainBackground.backgroundVideo = "";
+    mainBackground.backgroundColor = "";
+  } else if (mergedPortfolio.site.backgroundType === "video" || mergedPortfolio.site.backgroundVideo) {
     mainBackground.backgroundImage = "";
     mainBackground.backgroundColor = "";
-  } else if (mergedPortfolio.site.backgroundImage) {
+  } else if (mergedPortfolio.site.backgroundType === "image" || mergedPortfolio.site.backgroundImage) {
     mainBackground.backgroundColor = "";
+    mainBackground.backgroundVideo = "";
+  } else if (mergedPortfolio.site.backgroundType === "color") {
+    mainBackground.backgroundImage = "";
+    mainBackground.backgroundVideo = "";
   }
 
   return {
@@ -379,6 +455,7 @@ export function mergePortfolio(value) {
     site: {
     ...mergedPortfolio.site,
     ...mainBackground,
+    backgroundEnabled: mainBackgroundEnabled,
     sectionBackgrounds,
     sectionStyles,
     },

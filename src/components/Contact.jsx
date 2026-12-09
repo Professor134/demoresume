@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import emailjs from "emailjs-com";
-import { motion } from "framer-motion";
+import { motion as Motion } from "framer-motion";
 import PcRive from "pc-rive";
 import { usePortfolio } from "../data/PortfolioContext";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
@@ -12,6 +12,7 @@ const Contact = () => {
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
+    subject: "",
     message: "",
   });
 
@@ -23,13 +24,20 @@ const Contact = () => {
 
   const sendEmail = (e) => {
     e.preventDefault();
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+    if (!serviceId || !templateId || !publicKey) {
+      setStatus("Email delivery is not configured. Please add the EmailJS environment variables.");
+      return;
+    }
 
     emailjs
-      .send("asdfghjkl", "template_6w58h5h", formData, "5hKDZVDQ2RbulJaAy")
+      .send(serviceId, templateId, formData, publicKey)
       .then(
         () => {
           setStatus("Message sent successfully!");
-          setFormData({ fullName: "", email: "", message: "" });
+          setFormData({ fullName: "", email: "", subject: "", message: "" });
         },
         () => {
           setStatus("Failed to send message. Try again.");
@@ -50,7 +58,12 @@ const Contact = () => {
         <div className="flex flex-col md:flex-row">
 
           {/* Left Side Animation */}
-          <div className="w-full md:w-1/2 bg-[#ECFDF5]/20 dark:bg-[#111118]/20 flex items-center justify-center p-6 md:p-10">
+          <div
+            data-preview-element="contactAnimationPanel"
+            className="relative isolate w-full md:w-1/2 bg-[#ECFDF5]/20 dark:bg-[#111118]/20 flex items-center justify-center p-6 md:p-10"
+            style={getElementTextStyle(textStyles.contactAnimationPanel)}
+          >
+            <SectionSurfaceBackground background={textStyles.contactAnimationPanel?.background} />
             <div data-preview-element="contactRive" className="w-full max-w-md h-72 sm:h-80 md:h-[420px]">
               <PcRive
                 src={site.contactRive}
@@ -62,27 +75,24 @@ const Contact = () => {
           </div>
 
           {/* Right Side Form */}
-          <motion.div
-            className="w-full md:w-1/2 p-8 sm:p-10 lg:p-14 text-[#0F172A] dark:text-[#F5F3FF] flex flex-col justify-center"
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
+          <div
+            data-preview-element="contactFormPanel"
+            className="relative isolate w-full md:w-1/2 p-8 sm:p-10 lg:p-14 text-[#0F172A] dark:text-[#F5F3FF] flex flex-col justify-center"
+            style={getElementTextStyle(textStyles.contactFormPanel)}
           >
-            <motion.h2
+            <SectionSurfaceBackground background={textStyles.contactFormPanel?.background} />
+            <h2
               data-preview-element="title"
               className={`text-3xl sm:text-4xl font-bold mb-8 text-[#16A34A] dark:text-[#7C3AED] ${getElementTextClass(textStyles.title)}`}
               style={getElementTextStyle(textStyles.title)}
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 }}
             >
               {contact.title}
-            </motion.h2>
+            </h2>
 
             <form onSubmit={sendEmail} className="space-y-5">
 
               {/* Full Name */}
-              <motion.input
+              <Motion.input
                 data-preview-element="formFields"
                 data-preview-field="fullName"
                 type="text"
@@ -97,7 +107,7 @@ const Contact = () => {
               />
 
               {/* Email */}
-              <motion.input
+              <Motion.input
                 data-preview-element="formFields"
                 data-preview-field="email"
                 type="email"
@@ -111,8 +121,22 @@ const Contact = () => {
                 style={getElementTextStyle(textStyles.formFields)}
               />
 
+              <Motion.input
+                data-preview-element="formFields"
+                data-preview-field="subject"
+                type="text"
+                name="subject"
+                placeholder={contact.formLabels?.subject || "Subject"}
+                value={formData.subject}
+                onChange={handleChange}
+                required
+                whileFocus={{ scale: 1.02 }}
+                className="w-full rounded-xl px-4 py-3 bg-white dark:bg-[#1E1E2A] border border-[#A7F3D0] dark:border-[#2E2E3A] focus:border-[#16A34A] dark:focus:border-[#7C3AED] focus:ring-2 focus:ring-[#16A34A]/30 dark:focus:ring-[#7C3AED]/30 outline-none transition-all"
+                style={getElementTextStyle(textStyles.formFields)}
+              />
+
               {/* Message */}
-              <motion.textarea
+              <Motion.textarea
                 data-preview-element="formFields"
                 data-preview-field="message"
                 name="message"
@@ -127,7 +151,7 @@ const Contact = () => {
               />
 
               {/* Submit Button */}
-              <motion.button
+              <Motion.button
                 data-preview-element="submitButton"
                 type="submit"
                 whileTap={{ scale: 0.96 }}
@@ -136,10 +160,10 @@ const Contact = () => {
                   style={getElementTextStyle(textStyles.submitButton)}
               >
                 {contact.formLabels?.submitButton || "Submit Message"}
-              </motion.button>
+              </Motion.button>
 
               {status && (
-                <motion.p
+                <Motion.p
                   data-preview-element="status"
                   className={`text-sm text-[#16A34A] dark:text-[#A78BFA] mt-2 ${getElementTextClass(textStyles.status)}`}
                   style={getElementTextStyle(textStyles.status)}
@@ -147,13 +171,13 @@ const Contact = () => {
                   animate={{ opacity: 1 }}
                 >
                   {status}
-                </motion.p>
+                </Motion.p>
               )}
             </form>
 
             <div className="flex flex-wrap justify-center md:justify-start gap-5 mt-10">
               {contact.socials.map((link, idx) => (
-                <motion.a
+                <Motion.a
                   key={idx}
                   data-preview-element="socialIcon"
                   data-preview-index={idx}
@@ -181,10 +205,10 @@ const Contact = () => {
                       {link.label}
                     </span>
                   )}
-                </motion.a>
+                </Motion.a>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

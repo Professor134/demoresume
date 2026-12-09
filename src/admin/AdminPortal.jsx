@@ -26,6 +26,12 @@ import {
   Wrench,
 } from "lucide-react";
 import { getDefaultSkillPosition } from "../data/portfolio";
+import {
+  colorPalettes,
+  getColorPalette,
+  getPaletteThemeColors,
+  getPaletteThemeVariables,
+} from "../data/colorPalettes";
 import { PortfolioContext, usePortfolio } from "../data/PortfolioContext";
 import Navbar from "../components/Navbar";
 import PortfolioSection from "../components/PortfolioSection";
@@ -44,56 +50,66 @@ const REPO_SETTINGS_KEY = "portfolio-github-settings";
 const MAX_IMAGE_SIZE = 2 * 1024 * 1024;
 const MAX_VIDEO_SIZE = 10 * 1024 * 1024;
 const MAX_OTHER_MEDIA_SIZE = 10 * 1024 * 1024;
+const FONT_FAMILIES = [
+  { label: "Georgia", value: "Georgia, serif" },
+  { label: "System UI", value: "system-ui, sans-serif" },
+  { label: "Arial", value: "Arial, Helvetica, sans-serif" },
+  { label: "Verdana", value: "Verdana, Geneva, sans-serif" },
+  { label: "Tahoma", value: "Tahoma, Geneva, sans-serif" },
+  { label: "Segoe UI", value: '"Segoe UI", sans-serif' },
+  { label: "Trebuchet MS", value: '"Trebuchet MS", sans-serif' },
+  { label: "Palatino Linotype", value: '"Palatino Linotype", "Book Antiqua", serif' },
+  { label: "Garamond", value: "Garamond, serif" },
+  { label: "Times New Roman", value: '"Times New Roman", serif' },
+  { label: "Courier New", value: '"Courier New", monospace' },
+];
+const DEFAULT_PORTFOLIO_FONT = "Georgia, serif";
+const DEFAULT_RESUME_FONT = "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif";
 const mediaPathSuggestions = {
   image: [
-    "/media/images/About.svg", "/media/images/HTML5.svg", "/media/images/ayo.png", "/media/images/bg111.png",
-    "/media/images/cssp.png", "/media/images/gitp.png", "/media/images/html.gif", "/media/images/html.svg",
-    "/media/images/htmlp.png", "/media/images/images.webp", "/media/images/java.svg", "/media/images/jsp.png",
-    "/media/images/logo-dark.png", "/media/images/logo-light.png", "/media/images/logos/ChatGPT.png",
-    "/media/images/logos/bgrmv.png", "/media/images/logos/css.png", "/media/images/logos/figma.png",
-    "/media/images/logos/git.png", "/media/images/logos/html.png", "/media/images/logos/java.png",
-    "/media/images/logos/mongo.png", "/media/images/logos/mysql.png", "/media/images/logos/pintrest.png",
-    "/media/images/logos/react.png", "/media/images/logos/rive.png", "/media/images/logos/spb.png",
-    "/media/images/logos/tail.png", "/media/images/logos/vs-code.png", "/media/images/mysqlp.png",
-    "/media/images/nodep.png", "/media/images/portfolio_qrcode.svg", "/media/images/react.svg",
-    "/media/images/reactp.png", "/media/images/site-logo-Dark.png", "/media/images/site-logo-Light.png",
-    "/media/images/springp.png", "/media/images/tailwindp.png", "/media/images/vite.svg", "/media/images/vscodep.png",
+    "/media/images/ayo.png", "/media/images/logos/ChatGPT.png", "/media/images/logos/css.png",
+    "/media/images/logos/figma.png", "/media/images/logos/git.png", "/media/images/logos/html.png",
+    "/media/images/logos/java.png", "/media/images/logos/mongo.png", "/media/images/logos/mysql.png",
+    "/media/images/logos/pintrest.png", "/media/images/logos/react.png", "/media/images/logos/rive.png",
+    "/media/images/logos/spb.png", "/media/images/logos/tail.png", "/media/images/logos/vs-code.png",
   ],
   video: [
-    "/media/videos/Jazzy.mp4", "/media/videos/Rainbow_Flare_Nebula_Bg.mp4", "/media/videos/ayo.mp4",
+    "/media/videos/ayo.mp4",
     "/media/videos/insta.mp4", "/media/videos/linkedin.mp4", "/media/videos/pintrest.mp4", "/media/videos/whatsapp.mp4",
   ],
   rive: [
-    "/media/rive/biman.riv", "/media/rive/contact.riv", "/media/rive/log.riv", "/media/rive/logol.riv",
-    "/media/rive/parallax_hero.riv", "/media/rive/parth-charecter.riv", "/media/rive/toogle.riv",
+    "/media/rive/contact.riv", "/media/rive/parallax_hero.riv",
   ],
   audio: [],
 };
-const palette = ["#16a34a", "#7c3aed", "#2563eb", "#e11d48", "#d97706", "#0891b2", "#db2777", "#334155"];
-const themeColoredElements = {
-  hero: new Set(["greeting", "name", "role", "description", "primaryButton", "secondaryButton"]),
-  about: new Set(["title", "heading", "description", "timelineTitle", "timelinePeriod", "timelineDetail"]),
-  projects: new Set(["heading", "intro", "projectName", "projectDescription", "projectTags"]),
-  certificates: new Set(["eyebrow", "heading", "intro", "certificateName", "issuer"]),
-  contact: new Set(["title", "socialLabel", "status"]),
-  footer: new Set(["role", "details", "quote", "description"]),
-  navbar: new Set(["link"]),
-};
-
+const previewPanelElements = new Set([
+  "heroVisualPanel", "heroContentPanel", "profileContentPanel", "profileDiaryPanel",
+  "projectIntroPanel", "projectCardsPanel", "certificateIntroPanel", "certificateGalleryPanel",
+  "contactAnimationPanel", "contactFormPanel", "footerInfoPanel", "footerVisualPanel",
+]);
 const sections = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "personal", label: "Personal information", icon: UserRound },
-  { id: "hero", label: "Home page", icon: UserRound },
-  { id: "about", label: "About & timeline", icon: GraduationCap },
-  { id: "skills", label: "Skills", icon: Wrench },
-  { id: "projects", label: "Projects", icon: BriefcaseBusiness },
-  { id: "certificates", label: "Certificates", icon: Award },
-  { id: "contact", label: "Contact", icon: LinkIcon },
-  { id: "footer", label: "Footer", icon: UserRound },
-  { id: "navbar", label: "Navigation", icon: LayoutDashboard },
-  { id: "resume", label: "Resume", icon: FileImage },
-  { id: "design", label: "Brand & design", icon: Palette },
+  { id: "overview", label: "Overview", icon: LayoutDashboard, group: "Overview" },
+  { id: "personal", label: "Personal information", icon: UserRound, group: "Portfolio content" },
+  { id: "hero", label: "Home page", icon: UserRound, group: "Portfolio content" },
+  { id: "about", label: "About & timeline", icon: GraduationCap, group: "Portfolio content" },
+  { id: "skills", label: "Skills", icon: Wrench, group: "Portfolio content" },
+  { id: "projects", label: "Projects", icon: BriefcaseBusiness, group: "Portfolio content" },
+  { id: "certificates", label: "Certificates", icon: Award, group: "Portfolio content" },
+  { id: "contact", label: "Contact", icon: LinkIcon, group: "Portfolio content" },
+  { id: "footer", label: "Footer", icon: UserRound, group: "Portfolio content" },
+  { id: "navbar", label: "Navigation", icon: LayoutDashboard, group: "Website settings" },
+  { id: "resume", label: "Resume", icon: FileImage, group: "Website settings" },
+  { id: "design", label: "Brand & design", icon: Palette, group: "Website settings" },
 ];
+const previewVisibilityKeys = {
+  hero: "home",
+  about: "profile",
+  skills: "skills",
+  projects: "projects",
+  certificates: "certificates",
+  contact: "contact",
+  footer: "footer",
+};
 
 function collectPortfolioUrls(value, urls = new Set()) {
   if (typeof value === "string" && /^(https?:\/\/|mailto:|tel:|#)/i.test(value)) urls.add(value);
@@ -277,60 +293,55 @@ function RiveField({ label, value, onChange, defaultName }) {
 
 function SectionMediaEditor({ label, value, onChange }) {
   const update = (key, nextValue) => {
-    const next = { ...value, [key]: nextValue };
-    if (key === "image" && nextValue) next.video = "";
-    if (key === "video" && nextValue) next.image = "";
-    onChange(next);
+    onChange({ ...value, [key]: nextValue });
   };
   const sectionName = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const mediaType = value.video ? "video" : "image";
+  const changeMediaType = (type) => onChange({
+    ...value,
+    type,
+    image: type === "image" ? value.image : "",
+    video: type === "video" ? value.video : "",
+    color: "",
+  });
   return (
     <div className="admin-section-media">
       <h3>{label} content container background</h3>
-      <ImageField label={`${label} content background image`} value={value.image} defaultName={`/media/images/${sectionName}-background.png`} onChange={(image) => update("image", image)} />
-      <VideoField label={`${label} content background video`} value={value.video} defaultName={`/media/videos/${sectionName}-background.mp4`} onChange={(video) => update("video", video)} hint="Upload a video up to 10 MB, or paste a hosted URL/public path. Video takes priority over the image." />
+      <label className="admin-checkbox">
+        <input type="checkbox" checked={value.enabled !== false} onChange={(event) => update("enabled", event.target.checked)} />
+        Enable custom background
+      </label>
+      {value.enabled !== false && (
+        <>
+      <label className="admin-field">
+        <span>Background type</span>
+        <select value={mediaType} onChange={(event) => changeMediaType(event.target.value)}>
+          <option value="image">Image / GIF</option>
+          <option value="video">Video</option>
+        </select>
+      </label>
+      {mediaType === "image" && <ImageField label={`${label} background image / GIF`} value={value.image} defaultName={`/media/images/${sectionName}-background.png`} onChange={(image) => update("image", image)} />}
+      {mediaType === "video" && <VideoField label={`${label} background video`} value={value.video} defaultName={`/media/videos/${sectionName}-background.mp4`} onChange={(video) => update("video", video)} />}
       <label className="admin-field admin-opacity-field">
-        <span>Media opacity: {Math.round((Number(value.opacity) || 0) * 100)}%</span>
+        <span>Background opacity: {Math.round((Number(value.opacity ?? 0.24)) * 100)}%</span>
         <input
           type="range"
           min="0"
-          max="0.85"
-          step="0.05"
-          value={value.opacity ?? 0.24}
-          onChange={(event) => update("opacity", Number(event.target.value))}
-        />
-        <input
-          aria-label={`${label} background media opacity percentage`}
-          type="number"
-          min="0"
-          max="85"
+          max="100"
           step="1"
-          value={Math.round((Number(value.opacity) || 0) * 100)}
-          onChange={(event) => update("opacity", Math.min(0.85, Math.max(0, Number(event.target.value) || 0) / 100))}
+          value={Math.round((Number(value.opacity ?? 0.24)) * 100)}
+          onChange={(event) => update("opacity", Number(event.target.value) / 100)}
         />
       </label>
+        </>
+      )}
     </div>
   );
 }
 
 function SectionAppearanceEditor({ section, label, portfolio, onChange }) {
   const sectionName = ({ hero: "home", about: "profile" })[section] || section;
-  const appearance = portfolio.site.sectionStyles[sectionName];
   const background = portfolio.site.sectionBackgrounds[sectionName];
-  const updateStyle = (key, value) => onChange((current) => {
-    const nextAppearance = { ...current.site.sectionStyles[sectionName], [key]: value };
-    if (value && key === "buttonColor") nextAppearance.buttonBackgroundImage = "";
-    if (value && key === "buttonBackgroundImage") nextAppearance.buttonColor = "";
-    return {
-      ...current,
-      site: {
-        ...current.site,
-        sectionStyles: {
-          ...current.site.sectionStyles,
-          [sectionName]: nextAppearance,
-        },
-      },
-    };
-  });
   const updateBackground = (value) => onChange((current) => {
     const nextBackground = { ...value };
     if (nextBackground.image) nextBackground.video = "";
@@ -346,83 +357,7 @@ function SectionAppearanceEditor({ section, label, portfolio, onChange }) {
 
   return (
     <section className="admin-section-appearance">
-      <SectionHeading title={`${label} content container`} description="Style the main content card inside this section, including its background, typography and buttons." />
-      <div className="admin-grid two">
-        <label className="admin-field">
-          <span>Section font</span>
-          <select value={appearance.fontFamily} onChange={(event) => updateStyle("fontFamily", event.target.value)}>
-            <option value="">Use site default</option>
-            <option value="Inter, sans-serif">Inter</option>
-            <option value="Arial, sans-serif">Arial</option>
-            <option value="Georgia, serif">Georgia</option>
-            <option value="system-ui, sans-serif">System</option>
-            <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
-          </select>
-        </label>
-        <label className="admin-field">
-          <span>Base text size</span>
-          <select value={appearance.fontSize} onChange={(event) => updateStyle("fontSize", event.target.value)}>
-            <option value="">Use component defaults</option>
-            {[12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48].map((size) => <option key={size} value={size}>{size}px</option>)}
-          </select>
-        </label>
-        {[
-          ["backgroundColor", "Content container background color", "#ffffff"],
-          ["buttonColor", "Button background", "#16a34a"],
-          ["buttonTextColor", "Button text", "#ffffff"],
-        ].map(([key, title, fallback]) => (
-          <label className="admin-field admin-color-field" key={key}>
-            <span>{title}</span>
-            <input type="color" value={appearance[key] || fallback} onChange={(event) => updateStyle(key, event.target.value)} />
-            {appearance[key] && <button type="button" className="admin-text-button" onClick={() => updateStyle(key, "")}>Use theme default</button>}
-          </label>
-        ))}
-        <label className="admin-field admin-opacity-field">
-          <span>Background color opacity: {appearance.backgroundOpacity ?? 100}%</span>
-          <input type="range" min="0" max="100" step="1" value={appearance.backgroundOpacity ?? 100} onChange={(event) => updateStyle("backgroundOpacity", Number(event.target.value))} />
-          <input aria-label="Section background color opacity percentage" type="number" min="0" max="100" value={appearance.backgroundOpacity ?? 100} onChange={(event) => updateStyle("backgroundOpacity", Math.min(100, Math.max(0, Number(event.target.value) || 0)))} />
-        </label>
-        <label className="admin-field">
-          <span>Content container border color</span>
-          <input type="color" aria-label="Section container border color" value={appearance.borderColor || "#e1e6ed"} onChange={(event) => updateStyle("borderColor", event.target.value)} />
-        </label>
-        <label className="admin-field">
-          <span>Content container border width</span>
-          <select value={appearance.borderWidth ?? 0} onChange={(event) => updateStyle("borderWidth", Number(event.target.value))}>
-            {[0, 1, 2, 3, 4, 6].map((size) => <option key={size} value={size}>{size === 0 ? "None" : `${size}px`}</option>)}
-          </select>
-        </label>
-        <label className="admin-field">
-          <span>Content container corner radius</span>
-          <select value={appearance.borderRadius ?? ""} onChange={(event) => updateStyle("borderRadius", event.target.value)}>
-            <option value="">Theme default</option>
-            {["0px", "4px", "8px", "12px", "16px", "24px", "50%"].map((radius) => <option key={radius} value={radius}>{radius}</option>)}
-          </select>
-        </label>
-        <label className="admin-field">
-          <span>Button corner radius</span>
-          <select value={appearance.buttonBorderRadius ?? ""} onChange={(event) => updateStyle("buttonBorderRadius", event.target.value)}>
-            <option value="">Theme default</option>
-            {["0px", "4px", "8px", "12px", "16px", "24px", "999px"].map((radius) => <option key={radius} value={radius}>{radius}</option>)}
-          </select>
-        </label>
-        <label className="admin-field">
-          <span>Button transparency: {appearance.buttonOpacity ?? 100}%</span>
-          <input type="number" min="0" max="100" value={appearance.buttonOpacity ?? 100} onChange={(event) => updateStyle("buttonOpacity", Math.min(100, Math.max(0, Number(event.target.value) || 0)))} />
-        </label>
-      </div>
-      <ImageField
-        label={`${label} button background image`}
-        value={appearance.buttonBackgroundImage}
-        defaultName={`/media/images/${sectionName}-button-background.png`}
-        onChange={(value) => updateStyle("buttonBackgroundImage", value)}
-      />
-      <AudioField
-        label={`${label} button click sound`}
-        value={appearance.buttonClickSound}
-        onChange={(value) => updateStyle("buttonClickSound", value)}
-        defaultName={`/media/audio/${sectionName}-click.mp3`}
-      />
+      <SectionHeading title={`${label} background`} description="The selected 60 / 30 / 10 palette controls interface colors. Add a section image or video here if needed." />
       <SectionMediaEditor label={label} value={background} onChange={updateBackground} />
     </section>
   );
@@ -430,19 +365,23 @@ function SectionAppearanceEditor({ section, label, portfolio, onChange }) {
 
 function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = true }) {
   const sectionName = ({ hero: "home", about: "profile" })[section] || section;
+  const activePalette = getColorPalette(portfolio.site);
+  const paletteThemeColors = getPaletteThemeColors(activePalette);
+  const paletteVariables = {
+    ...getPaletteThemeVariables(activePalette),
+    "--bg-main": isDarkTheme ? activePalette.base : activePalette.surface,
+    "--text-main": isDarkTheme ? paletteThemeColors.textDark : paletteThemeColors.textLight,
+  };
+  const visibilityKey = previewVisibilityKeys[section];
   const appearance = portfolio.site.sectionStyles[sectionName];
   const background = portfolio.site.sectionBackgrounds[sectionName];
   const viewportRef = useRef(null);
   const gestureRef = useRef(null);
+  const pointerSelectionRef = useRef(false);
   const [selectedPreviewElement, setSelectedPreviewElement] = useState("");
   const [selectedPreviewIndex, setSelectedPreviewIndex] = useState(-1);
   const [selectedPreviewMeta, setSelectedPreviewMeta] = useState({});
   const [editPanelOpen, setEditPanelOpen] = useState(false);
-  const globalBackgroundStyle = {
-    backgroundColor: portfolio.site.backgroundColor
-      ? `color-mix(in srgb, ${portfolio.site.backgroundColor} ${portfolio.site.backgroundColorOpacity ?? 100}%, transparent)`
-      : undefined,
-  };
   const sectionClassName = {
     hero: "pt-16 md:pt-24 pb-8",
     about: "py-8 md:py-10",
@@ -465,16 +404,32 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
     if (section === "skills" && element.startsWith("skill-")) {
       return portfolio.skills[Number(element.slice(6))] ?? {};
     }
+    if (section === "skills" && element === "skillImage") {
+      return portfolio.skills[selectedPreviewIndex] ?? {};
+    }
     if (section === "hero" && ["greeting", "name", "role"].includes(element)) {
       return portfolio.hero[`${element}Style`] ?? {};
     }
     if (element === "sectionSurface") return appearance ?? {};
     return appearance.elements?.[element] ?? {};
-  }, [appearance, portfolio, section]);
+  }, [appearance, portfolio, section, selectedPreviewIndex]);
   const updatePreviewValue = (element, update) => onChange((current) => {
+    if (section === "hero" && ["greeting", "name", "role"].includes(element)) {
+      const styleKey = `${element}Style`;
+      return {
+        ...current,
+        hero: {
+          ...current.hero,
+          [styleKey]: { ...current.hero[styleKey], ...update(current.hero[styleKey] ?? {}) },
+        },
+      };
+    }
     if (section === "skills" && element.startsWith("skill-")) {
       const index = Number(element.slice(6));
       return { ...current, skills: current.skills.map((skill, itemIndex) => itemIndex === index ? { ...skill, ...update(skill) } : skill) };
+    }
+    if (section === "skills" && element === "skillImage" && selectedPreviewIndex >= 0) {
+      return { ...current, skills: current.skills.map((skill, index) => index === selectedPreviewIndex ? { ...skill, ...update(skill) } : skill) };
     }
     if (section === "hero" && ["greeting", "name", "role"].includes(element)) {
       return {
@@ -519,20 +474,17 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
   });
   const selectedStyle = getPreviewValue(selectedPreviewElement);
   const isSkillElement = section === "skills" && selectedPreviewElement.startsWith("skill-");
+  const isSkillImage = section === "skills" && selectedPreviewElement === "skillImage";
+  const isSkillAsset = isSkillElement || isSkillImage;
   const isSurfaceElement = selectedPreviewElement === "sectionSurface";
+  const isPanelElement = previewPanelElements.has(selectedPreviewElement);
   const isImageElement = selectedPreviewMeta.tag === "IMG"
-    || ["image", "portrait", "projectImage", "certificateImage", "logoImage"].includes(selectedPreviewElement);
+    || ["image", "portrait", "projectImage", "certificateImage", "logoImage", "skillImage"].includes(selectedPreviewElement);
   const isVideoElement = selectedPreviewMeta.tag === "VIDEO" || selectedPreviewElement === "socialVideo";
-  const protectedColors = [
-    ...Object.values(portfolio.site.themeColors ?? {}),
-    portfolio.site.accentLight,
-    portfolio.site.accentDark,
-  ].filter(Boolean).map((value) => value.toLowerCase());
-  const computedColor = selectedPreviewMeta.color?.toLowerCase();
-  const canChangeTextColor = !themeColoredElements[section]?.has(selectedPreviewElement)
-    && selectedPreviewElement !== "imageTriangle"
-    && !selectedPreviewMeta.themeColored
-    && !protectedColors.some((color) => color === computedColor);
+  const isRiveElement = ["skillRive", "contactRive"].includes(selectedPreviewElement);
+  const isVectorElement = selectedPreviewMeta.tag === "SVG";
+  const isInteractiveElement = ["A", "BUTTON", "INPUT", "TEXTAREA", "SELECT"].includes(selectedPreviewMeta.tag);
+  const isCardElement = ["projectCard", "certificateCard"].includes(selectedPreviewElement);
   const getPreviewText = (element) => {
     if (appearance.elements?.[element]?.text !== undefined) return appearance.elements[element].text;
     if (section === "hero") {
@@ -598,16 +550,27 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
       if (element === "timelineTitle" && selectedPreviewMeta.fieldName) return portfolio.about[selectedPreviewMeta.fieldName];
       if (["timelinePeriod", "timelineDetail"].includes(element)) {
         const collection = selectedPreviewMeta.collection;
-        const key = element === "timelinePeriod" ? "period" : "detail";
-        return portfolio.about[collection]?.[selectedPreviewIndex]?.[key];
+        const entry = portfolio.about[collection]?.[selectedPreviewIndex];
+        return element === "timelinePeriod"
+          ? entry?.duration || entry?.period || [entry?.startDate, entry?.endDate].filter(Boolean).join(" – ")
+          : collection === "education"
+            ? entry?.course || entry?.detail
+            : entry?.role || entry?.detail;
       }
     }
     if (selectedStyle.text !== undefined) return selectedStyle.text;
     return undefined;
   };
-  const canEditTextStyle = !isImageElement && !isVideoElement && !isSurfaceElement
+  const canEditTextStyle = !isImageElement && !isVideoElement && !isSurfaceElement && !isRiveElement
+    && !isVectorElement
+    && !["socialIcon", "footerSocialIcon"].includes(selectedPreviewElement)
+    && !(isSkillElement && portfolio.skills[selectedPreviewIndex]?.image)
     && selectedPreviewMeta.tag !== "CANVAS"
     && (getPreviewText(selectedPreviewElement) !== undefined || selectedPreviewMeta.hasText);
+  const canEditBoxStyle = canEditTextStyle || isImageElement || isVideoElement || isInteractiveElement || isCardElement || isVectorElement || isPanelElement;
+  const opacityValue = Number.isFinite(Number(selectedStyle.opacity))
+    ? Number(selectedStyle.opacity)
+    : Number(selectedPreviewMeta.opacity) || 100;
   const updatePreviewText = (element, value) => onChange((current) => {
     if (section === "hero") {
       if (element === "greeting") return { ...current, hero: { ...current.hero, greeting: value } };
@@ -686,8 +649,8 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
       return { ...current, about: { ...current.about, [selectedPreviewMeta.fieldName]: value } };
     }
     if (section === "about" && ["timelinePeriod", "timelineDetail"].includes(element)) {
-      const key = element === "timelinePeriod" ? "period" : "detail";
       const collection = selectedPreviewMeta.collection;
+      const key = element === "timelinePeriod" ? "duration" : collection === "education" ? "course" : "role";
       return {
         ...current,
         about: {
@@ -741,18 +704,27 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
     if (section === "hero" && selectedPreviewElement === "image") {
       return { ...current, hero: { ...current.hero, image: value } };
     }
+    if (section === "about" && selectedPreviewElement === "portrait") {
+      return { ...current, about: { ...current.about, portrait: value } };
+    }
     if (section === "footer" && selectedPreviewElement === "portrait") {
       return { ...current, footer: { ...current.footer, portrait: value } };
     }
-    if (section === "projects" && ["projectImage", "projectCard"].includes(selectedPreviewElement)) {
+    if (section === "projects" && selectedPreviewElement === "projectImage") {
       return { ...current, projects: current.projects.map((project, index) => index === selectedPreviewIndex ? { ...project, bgImage: value } : project) };
     }
-    if (section === "certificates" && ["certificateImage", "certificateCard"].includes(selectedPreviewElement)) {
+    if (section === "projects" && selectedPreviewElement === "projectVideo") {
+      return { ...current, projects: current.projects.map((project, index) => index === selectedPreviewIndex ? { ...project, bgVideo: value } : project) };
+    }
+    if (section === "certificates" && selectedPreviewElement === "certificateImage") {
       return { ...current, certificates: current.certificates.map((certificate, index) => index === selectedPreviewIndex ? { ...certificate, image: value } : certificate) };
     }
     if (section === "skills" && isSkillElement) {
       const index = Number(selectedPreviewElement.slice(6));
       return { ...current, skills: current.skills.map((skill, itemIndex) => itemIndex === index ? { ...skill, image: value } : skill) };
+    }
+    if (section === "skills" && selectedPreviewElement === "skillImage" && selectedPreviewIndex >= 0) {
+      return { ...current, skills: current.skills.map((skill, index) => index === selectedPreviewIndex ? { ...skill, image: value } : skill) };
     }
     if (section === "contact" && selectedPreviewElement === "socialVideo") {
       return { ...current, contact: { ...current.contact, socials: current.contact.socials.map((link, index) => index === selectedPreviewIndex ? { ...link, video: value } : link) } };
@@ -784,6 +756,13 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
     const nextBackground = { ...current.site.sectionBackgrounds[sectionName], [key]: value };
     if (key === "image" && value) nextBackground.video = "";
     if (key === "video" && value) nextBackground.image = "";
+    if (key === "type") {
+      nextBackground.image = value === "image" ? nextBackground.image : "";
+      nextBackground.video = value === "video" ? nextBackground.video : "";
+      nextBackground.color = "";
+    }
+    if (key === "image" && value) nextBackground.type = "image";
+    if (key === "video" && value) nextBackground.type = "video";
     return {
       ...current,
       site: {
@@ -795,13 +774,58 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
       },
     };
   });
+  const updatePanelBackground = (key, value) => onChange((current) => {
+    const currentElements = current.site.sectionStyles[sectionName].elements;
+    const existing = currentElements[selectedPreviewElement]?.background ?? {};
+    const backgroundValue = { ...existing, [key]: value };
+    if (key === "type") {
+      backgroundValue.image = value === "image" ? backgroundValue.image : "";
+      backgroundValue.video = value === "video" ? backgroundValue.video : "";
+      backgroundValue.color = "";
+    }
+    if (key === "image" && value) {
+      backgroundValue.type = "image";
+      backgroundValue.video = "";
+      backgroundValue.color = "";
+    }
+    if (key === "video" && value) {
+      backgroundValue.type = "video";
+      backgroundValue.image = "";
+      backgroundValue.color = "";
+    }
+    return {
+      ...current,
+      site: {
+        ...current.site,
+        sectionStyles: {
+          ...current.site.sectionStyles,
+          [sectionName]: {
+            ...current.site.sectionStyles[sectionName],
+            elements: {
+              ...currentElements,
+              [selectedPreviewElement]: {
+                ...currentElements[selectedPreviewElement],
+                background: backgroundValue,
+              },
+            },
+          },
+        },
+      },
+    };
+  });
   const updateRiveSource = (value) => onChange((current) => ({
     ...current,
     site: { ...current.site, [section === "skills" ? "skillRive" : "contactRive"]: value },
   }));
-  const resolvePreviewTarget = (node) => node.closest("[data-preview-element]")
-    || node.closest("img, svg, video, canvas, button, a, input, textarea, select, form, article, h1, h2, h3, h4, p, [role='button']")
-    || viewportRef.current?.querySelector('[data-preview-element="sectionSurface"]');
+  const resolvePreviewTarget = (node) => {
+    const source = node instanceof Element ? node : node?.parentElement;
+    const target = source?.closest("[data-preview-element], img, svg, video, canvas, button, a, input, textarea, select, form, article, h1, h2, h3, h4, p, [role='button']");
+    if (target?.dataset.previewElement === "skillImage") {
+      return target.closest('[data-preview-element^="skill-"]') || target;
+    }
+    return target
+      || viewportRef.current?.querySelector('[data-preview-element="sectionSurface"]');
+  };
   const selectTarget = (target) => {
     if (!target || !viewportRef.current?.contains(target)) return false;
     let element = target.dataset.previewElement;
@@ -813,19 +837,11 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
       target.dataset.previewAuto = "true";
       isAuto = true;
     }
-    const index = Number(target.dataset.previewIndex ?? target.closest("[data-preview-index]")?.dataset.previewIndex ?? -1);
-    const computed = window.getComputedStyle(target);
+    const skillIndex = element?.match(/^skill-(\d+)$/)?.[1];
+    const index = Number(target.dataset.previewIndex ?? target.closest("[data-preview-index]")?.dataset.previewIndex ?? skillIndex ?? -1);
+    const styleTarget = target.dataset.previewElement?.startsWith("skill-") ? target.firstElementChild || target : target;
+    const computed = window.getComputedStyle(styleTarget);
     const hasDirectText = [...target.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.nodeValue.trim());
-    const themeColors = [
-      ...Object.values(portfolio.site.themeColors ?? {}),
-      portfolio.site.accentLight,
-      portfolio.site.accentDark,
-    ].filter(Boolean).map((value) => {
-      const match = value.match(/^#([0-9a-f]{6})$/i);
-      if (!match) return value.toLowerCase();
-      const hex = match[1];
-      return `rgb(${parseInt(hex.slice(0, 2), 16)}, ${parseInt(hex.slice(2, 4), 16)}, ${parseInt(hex.slice(4, 6), 16)})`;
-    });
     const meta = {
       auto: isAuto || target.dataset.previewAuto === "true",
       tag: target.tagName,
@@ -836,12 +852,22 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
       source: target.currentSrc || target.getAttribute("src") || "",
       text: target.textContent?.trim() || "",
       color: computed.color,
+      backgroundColor: computed.backgroundColor,
+      fontFamily: computed.fontFamily,
+      fontSize: computed.fontSize,
+      fontWeight: computed.fontWeight,
+      letterSpacing: computed.letterSpacing,
+      lineHeight: computed.lineHeight,
+      textTransform: computed.textTransform,
+      textShadow: computed.textShadow,
+      boxShadow: computed.boxShadow,
+      borderColor: computed.borderTopColor,
+      borderWidth: computed.borderTopWidth,
+      borderRadius: computed.borderTopLeftRadius,
+      opacity: Number(computed.opacity) * 100,
       width: target.getBoundingClientRect().width,
       height: target.getBoundingClientRect().height,
       parentWidth: target.parentElement?.getBoundingClientRect().width || target.getBoundingClientRect().width,
-      themeColored: Boolean(target.closest(".custom-text-color"))
-        || themeColoredElements[section]?.has(element)
-        || themeColors.includes(computed.color.toLowerCase()),
       hasText: hasDirectText && target.tagName !== "IMG" && target.tagName !== "VIDEO" && target.tagName !== "SVG",
     };
     setSelectedPreviewElement(element);
@@ -863,7 +889,7 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
         if (textNode) textNode.nodeValue = value.text;
       }
       if (value.src && target.matches("img, video, audio")) target.setAttribute("src", value.src);
-      if (element.startsWith("skill-") || element === "sectionSurface") return;
+      if (element.startsWith("skill-") || element === "skillImage" || element === "sectionSurface") return;
       const style = getElementTextStyle(value);
       Object.entries(style).forEach(([key, nextValue]) => {
         if (nextValue === undefined) return;
@@ -879,6 +905,7 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
     if (event.button !== 0 || !viewportRef.current) return;
     const target = resolvePreviewTarget(event.target);
     if (!selectTarget(target)) return;
+    pointerSelectionRef.current = true;
     const element = target.dataset.previewElement;
     const bounds = target.parentElement?.getBoundingClientRect();
     const targetBounds = target.getBoundingClientRect();
@@ -926,11 +953,13 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
     event.preventDefault();
     const skillIndex = gesture.element.startsWith("skill-") ? Number(gesture.element.slice(6)) : -1;
     if (skillIndex >= 0) {
+      const minX = Math.min(50, (gesture.targetWidth / 2 / gesture.bounds.width) * 100);
+      const minY = Math.min(50, (gesture.targetHeight / 2 / gesture.bounds.height) * 100);
       gesture.pending = gesture.resize
         ? { size: Math.min(120, Math.max(36, (Number(gesture.startValue.size) || gesture.targetWidth) + deltaX)) }
         : {
-            x: Math.round(Math.min(95, Math.max(5, (Number(gesture.startValue.x) || 0) + (deltaX / gesture.bounds.width) * 100))),
-            y: Math.round(Math.min(92, Math.max(8, (Number(gesture.startValue.y) || 0) + (deltaY / gesture.bounds.height) * 100))),
+            x: Math.round(Math.min(100 - minX, Math.max(minX, (Number(gesture.startValue.x) || 0) + (deltaX / gesture.bounds.width) * 100))),
+            y: Math.round(Math.min(100 - minY, Math.max(minY, (Number(gesture.startValue.y) || 0) + (deltaY / gesture.bounds.height) * 100))),
           };
       if (gesture.resize) {
         const badge = gesture.target.firstElementChild;
@@ -986,9 +1015,13 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
     const deltaX = event.key === "ArrowLeft" ? -amount : event.key === "ArrowRight" ? amount : 0;
     const deltaY = event.key === "ArrowUp" ? -amount : event.key === "ArrowDown" ? amount : 0;
     if (element.startsWith("skill-")) {
+      const targetBounds = target.getBoundingClientRect();
+      const bounds = target.parentElement?.getBoundingClientRect() || viewportRef.current.getBoundingClientRect();
+      const minX = Math.min(50, (targetBounds.width / 2 / bounds.width) * 100);
+      const minY = Math.min(50, (targetBounds.height / 2 / bounds.height) * 100);
       updatePreviewValue(element, (skill) => ({
-        x: Math.min(95, Math.max(5, (Number(skill.x) || 0) + deltaX)),
-        y: Math.min(92, Math.max(8, (Number(skill.y) || 0) + deltaY)),
+        x: Math.min(100 - minX, Math.max(minX, (Number(skill.x) || 0) + deltaX)),
+        y: Math.min(100 - minY, Math.max(minY, (Number(skill.y) || 0) + deltaY)),
       }));
       return;
     }
@@ -1008,6 +1041,11 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
     }
   };
   const selectPreviewElement = (event) => {
+    if (event.detail > 0 && pointerSelectionRef.current) {
+      pointerSelectionRef.current = false;
+      preventPreviewNavigation(event);
+      return;
+    }
     selectTarget(resolvePreviewTarget(event.target));
     preventPreviewNavigation(event);
   };
@@ -1017,6 +1055,26 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
   };
 
   return (
+    <>
+    {editable && visibilityKey && (
+      <label className="admin-checkbox admin-section-visibility-toggle">
+        <input
+          type="checkbox"
+          checked={portfolio.site.sectionVisibility?.[visibilityKey] !== false}
+          onChange={(event) => onChange((current) => ({
+            ...current,
+            site: {
+              ...current.site,
+              sectionVisibility: {
+                ...(current.site.sectionVisibility ?? {}),
+                [visibilityKey]: event.target.checked,
+              },
+            },
+          }))}
+        />
+        Show this section on the portfolio
+      </label>
+    )}
     <div className="admin-live-preview">
       <div className="admin-list-heading">
         <strong>Section preview</strong>
@@ -1024,9 +1082,15 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
       </div>
       <div
         ref={viewportRef}
-        className={`admin-preview-viewport${isDarkTheme ? " dark" : ""}`}
+        className={`admin-preview-viewport portfolio-shell${isDarkTheme ? " dark" : ""}`}
         data-preview-section={section}
-        style={globalBackgroundStyle}
+        style={{
+          ...paletteVariables,
+          "--portfolio-font-family": portfolio.site.fontFamily || DEFAULT_PORTFOLIO_FONT,
+          "--resume-font-family": portfolio.site.resumeFontFamily || DEFAULT_RESUME_FONT,
+          fontFamily: portfolio.site.fontFamily || DEFAULT_PORTFOLIO_FONT,
+          backgroundColor: isDarkTheme ? activePalette.base : activePalette.surface,
+        }}
         onPointerDownCapture={editable ? startPreviewGesture : undefined}
         onPointerMoveCapture={editable ? movePreviewGesture : undefined}
         onPointerUpCapture={editable ? finishPreviewGesture : undefined}
@@ -1090,73 +1154,130 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
             <strong>Edit {selectedPreviewElement.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase())}</strong>
             <button className="admin-text-button" type="button" onClick={() => setEditPanelOpen(false)}>Close</button>
           </div>
-          {isSurfaceElement && (
-            <>
-              <ImageField
-                label="Content container background image"
-                value={background.image}
-                onChange={(value) => updateSectionBackground("image", value)}
-              />
-              <VideoField
-                label="Content container background video"
-                value={background.video}
-                onChange={(value) => updateSectionBackground("video", value)}
-              />
-              <label className="admin-field admin-opacity-field">
-                <span>Background media opacity: {Math.round((background.opacity ?? 0.24) * 100)}%</span>
-                <input type="range" min="0" max="0.85" step="0.05" value={background.opacity ?? 0.24} onChange={(event) => updateSectionBackground("opacity", Number(event.target.value))} />
-              </label>
-              <div className="admin-grid two">
-                <label className="admin-field admin-color-field">
-                  <span>Content container background color</span>
-                  <input type="color" value={selectedStyle.backgroundColor || "#ffffff"} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, backgroundColor: event.target.value }))} />
-                </label>
-                <label className="admin-field">
-                  <span>Background opacity: {selectedStyle.backgroundOpacity ?? 100}%</span>
-                  <input type="range" min="0" max="100" value={selectedStyle.backgroundOpacity ?? 100} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, backgroundOpacity: Number(event.target.value) }))} />
-                </label>
-                <label className="admin-field admin-color-field">
-                  <span>Border color</span>
-                  <input type="color" value={selectedStyle.borderColor || "#e1e6ed"} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, borderColor: event.target.value, borderWidth: value.borderWidth || 1 }))} />
-                </label>
-                <label className="admin-field">
-                  <span>Border width</span>
-                  <input type="range" min="0" max="8" value={selectedStyle.borderWidth || 0} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, borderWidth: Number(event.target.value) }))} />
-                </label>
-                <label className="admin-field">
-                  <span>Corner radius</span>
-                  <input type="range" min="0" max="48" value={parseInt(selectedStyle.borderRadius, 10) || 0} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, borderRadius: `${event.target.value}px` }))} />
-                </label>
-              </div>
-            </>
+          {!isSurfaceElement && !isSkillAsset && !isRiveElement && !isImageElement && !isVideoElement
+            && !canEditTextStyle && !isInteractiveElement && !isCardElement && !isVectorElement && !isPanelElement && (
+            <small>This element has no editable attributes.</small>
           )}
-          {(isImageElement || isSkillElement || ["projectCard", "certificateCard"].includes(selectedPreviewElement)) && (
+          {isPanelElement && (
+            <section className="admin-section-media">
+              <h3>Panel background</h3>
+              <label className="admin-checkbox">
+                <input
+                  type="checkbox"
+                  checked={selectedStyle.background?.enabled !== false}
+                  onChange={(event) => updatePanelBackground("enabled", event.target.checked)}
+                />
+                Enable custom background
+              </label>
+              {selectedStyle.background?.enabled !== false && (
+                <>
+                  <label className="admin-field">
+                    <span>Background type</span>
+                    <select
+                      value={selectedStyle.background?.type === "video" ? "video" : "image"}
+                      onChange={(event) => updatePanelBackground("type", event.target.value)}
+                    >
+                      <option value="image">Image / GIF</option>
+                      <option value="video">Video</option>
+                    </select>
+                  </label>
+                  {selectedStyle.background?.type !== "video" && (
+                    <ImageField
+                      label="Panel background image / GIF"
+                      value={selectedStyle.background?.image || ""}
+                      onChange={(value) => updatePanelBackground("image", value)}
+                    />
+                  )}
+                  {selectedStyle.background?.type === "video" && (
+                    <VideoField
+                      label="Panel background video"
+                      value={selectedStyle.background?.video || ""}
+                      onChange={(value) => updatePanelBackground("video", value)}
+                    />
+                  )}
+                  <label className="admin-field admin-opacity-field">
+                    <span>Background opacity: {Math.round(Number(selectedStyle.background?.opacity ?? 0.24) * 100)}%</span>
+                    <input
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={Math.round(Number(selectedStyle.background?.opacity ?? 0.24) * 100)}
+                      onChange={(event) => updatePanelBackground("opacity", Number(event.target.value) / 100)}
+                    />
+                  </label>
+                </>
+              )}
+            </section>
+          )}
+          {isSurfaceElement && (
+            <section className="admin-section-media">
+              <h3>Section background</h3>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={background.enabled !== false} onChange={(event) => updateSectionBackground("enabled", event.target.checked)} />
+                Enable custom background
+              </label>
+              {background.enabled !== false && (
+                <>
+                  <label className="admin-field">
+                    <span>Background type</span>
+                    <select value={background.type === "video" ? "video" : "image"} onChange={(event) => updateSectionBackground("type", event.target.value)}>
+                      <option value="image">Image / GIF</option>
+                      <option value="video">Video</option>
+                    </select>
+                  </label>
+                  {background.type !== "video" && (
+                    <ImageField
+                      label="Content container background image / GIF"
+                      value={background.image}
+                      onChange={(value) => updateSectionBackground("image", value)}
+                    />
+                  )}
+                  {background.type === "video" && (
+                    <VideoField
+                      label="Content container background video"
+                      value={background.video}
+                      onChange={(value) => updateSectionBackground("video", value)}
+                    />
+                  )}
+                  <label className="admin-field admin-opacity-field">
+                    <span>Background opacity: {Math.round((background.opacity ?? 0.24) * 100)}%</span>
+                    <input type="range" min="0" max="100" step="1" value={Math.round((background.opacity ?? 0.24) * 100)} onChange={(event) => updateSectionBackground("opacity", Number(event.target.value) / 100)} />
+                  </label>
+                </>
+              )}
+            </section>
+          )}
+          {(isImageElement || isSkillElement) && (
             <ImageField
               label={
                 selectedPreviewElement === "image" ? "Home page image"
-                  : selectedPreviewElement === "portrait" ? "Footer portrait"
-                    : ["projectImage", "projectCard"].includes(selectedPreviewElement) ? "Project image"
-                      : ["certificateImage", "certificateCard"].includes(selectedPreviewElement) ? "Certificate image"
-                        : isSkillElement ? "Skill image"
+                  : selectedPreviewElement === "portrait" && section === "about" ? "Profile portrait"
+                    : selectedPreviewElement === "portrait" ? "Footer portrait"
+                    : selectedPreviewElement === "projectImage" ? "Project image"
+                      : selectedPreviewElement === "certificateImage" ? "Certificate image"
+                        : isSkillElement || selectedPreviewElement === "skillImage" ? "Skill image"
                           : selectedPreviewElement === "logoImage" ? "Navigation logo"
                             : "Selected image"
               }
               value={
                 selectedPreviewElement === "image" ? portfolio.hero.image
-                  : selectedPreviewElement === "portrait" ? portfolio.footer.portrait
-                    : section === "projects" && ["projectImage", "projectCard"].includes(selectedPreviewElement) ? portfolio.projects[selectedPreviewIndex]?.bgImage
-                      : section === "certificates" && ["certificateImage", "certificateCard"].includes(selectedPreviewElement) ? portfolio.certificates[selectedPreviewIndex]?.image
+                  : selectedPreviewElement === "portrait" && section === "about" ? portfolio.about.portrait
+                    : selectedPreviewElement === "portrait" ? portfolio.footer.portrait
+                    : section === "projects" && selectedPreviewElement === "projectImage" ? portfolio.projects[selectedPreviewIndex]?.bgImage
+                      : section === "certificates" && selectedPreviewElement === "certificateImage" ? portfolio.certificates[selectedPreviewIndex]?.image
                         : isSkillElement ? portfolio.skills[Number(selectedPreviewElement.slice(6))]?.image
+                          : selectedPreviewElement === "skillImage" ? portfolio.skills[selectedPreviewIndex]?.image
                           : selectedPreviewElement === "logoImage" ? portfolio.site[selectedPreviewMeta.fieldName]
                             : selectedStyle.src || selectedPreviewMeta.source
               }
               defaultName={
-                selectedPreviewElement === "image" ? "/media/images/images.webp"
-                  : selectedPreviewElement === "portrait" ? "/media/images/ayo.png"
-                    : section === "projects" && ["projectImage", "projectCard"].includes(selectedPreviewElement) ? portfolio.projects[selectedPreviewIndex]?.bgImage
-                      : section === "certificates" && ["certificateImage", "certificateCard"].includes(selectedPreviewElement) ? portfolio.certificates[selectedPreviewIndex]?.image
+                selectedPreviewElement === "image" ? undefined
+                  : selectedPreviewElement === "portrait" && section === "about" ? "/media/images/profile-portrait.png"
+                    : selectedPreviewElement === "portrait" ? "/media/images/ayo.png"
+                    : section === "projects" && selectedPreviewElement === "projectImage" ? portfolio.projects[selectedPreviewIndex]?.bgImage
+                      : section === "certificates" && selectedPreviewElement === "certificateImage" ? portfolio.certificates[selectedPreviewIndex]?.image
                         : isSkillElement ? portfolio.skills[Number(selectedPreviewElement.slice(6))]?.image
-                          : selectedPreviewElement === "logoImage" ? "/media/images/logo-light.png"
+                          : selectedPreviewElement === "logoImage" ? "/media/images/ayo.png"
                             : undefined
               }
               onChange={updatePreviewImage}
@@ -1164,8 +1285,12 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
           )}
           {isVideoElement && (
             <VideoField
-              label={section === "contact" ? "Social link video" : "Selected video"}
-              value={selectedPreviewElement === "socialVideo" ? portfolio.contact.socials[selectedPreviewIndex]?.video : selectedPreviewMeta.source}
+              label={section === "contact" ? "Social link video" : section === "projects" ? "Project cover video" : "Selected video"}
+              value={selectedPreviewElement === "socialVideo"
+                ? portfolio.contact.socials[selectedPreviewIndex]?.video
+                : selectedPreviewElement === "projectVideo"
+                  ? portfolio.projects[selectedPreviewIndex]?.bgVideo
+                  : selectedPreviewMeta.source}
               onChange={updatePreviewImage}
             />
           )}
@@ -1176,7 +1301,7 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
               onChange={updateRiveSource}
             />
           )}
-          {(getPreviewText(selectedPreviewElement) !== undefined || selectedPreviewMeta.hasText) && (
+          {canEditTextStyle && (getPreviewText(selectedPreviewElement) !== undefined || selectedPreviewMeta.hasText) && (
             <Field
               label={selectedPreviewElement === "formFields" ? "Field placeholder" : "Text"}
               value={getPreviewText(selectedPreviewElement) ?? selectedPreviewMeta.text}
@@ -1192,7 +1317,7 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
               hint="Use an internal anchor such as #projects or a full URL."
             />
           )}
-          {section === "projects" && ["projectName", "projectDescription", "projectCard", "projectLink"].includes(selectedPreviewElement) && selectedPreviewIndex >= 0 && portfolio.projects[selectedPreviewIndex] && (
+          {section === "projects" && ["projectCard", "projectLink"].includes(selectedPreviewElement) && selectedPreviewIndex >= 0 && portfolio.projects[selectedPreviewIndex] && (
             <Field label="Project URL" value={portfolio.projects[selectedPreviewIndex].link} onChange={(value) => updatePreviewUrl(selectedPreviewElement, value)} type="url" />
           )}
           {section === "projects" && selectedPreviewElement === "githubButton" && (
@@ -1204,44 +1329,46 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
           {section === "certificates" && selectedPreviewElement === "certificateMoreLink" && (
             <Field label="More certificates URL" value={portfolio.certificateSection.buttonUrl} onChange={(value) => updatePreviewUrl(selectedPreviewElement, value)} type="url" />
           )}
-          {((section === "contact" && ["socialIcon", "socialLabel", "socialVideo"].includes(selectedPreviewElement))
+          {((section === "contact" && ["socialIcon", "socialVideo"].includes(selectedPreviewElement))
             || (section === "footer" && selectedPreviewElement === "footerSocialIcon"))
             && selectedPreviewIndex >= 0 && portfolio.contact.socials[selectedPreviewIndex] && (
             <Field label="Social link URL" value={portfolio.contact.socials[selectedPreviewIndex].url} onChange={(value) => updatePreviewUrl(selectedPreviewElement, value)} type="url" />
           )}
-          {section === "skills" && isSkillElement && (
+          {section === "skills" && isSkillAsset && (
             <div className="admin-grid two">
-              <label className="admin-field"><span>Badge size</span><input type="range" min="36" max="120" value={selectedStyle.size || 64} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, size: Number(event.target.value) }))} /></label>
+              <label className="admin-field">
+                <span>Badge size</span>
+                <input type="range" min="36" max="120" value={selectedStyle.size || 64} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, size: Number(event.target.value) }))} />
+              </label>
+              <label className="admin-field">
+                <span>Badge opacity: {opacityValue}%</span>
+                <input type="range" min="0" max="100" value={opacityValue} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, opacity: Number(event.target.value) }))} />
+              </label>
             </div>
           )}
-          {!isSurfaceElement && !isSkillElement && (
+          {!isSurfaceElement && !isSkillAsset && !isRiveElement && (
             <div className="admin-grid two">
-              {canChangeTextColor && (canEditTextStyle || selectedPreviewMeta.tag === "SVG" || selectedPreviewMeta.tag === "BUTTON") && (
-                <label className="admin-field admin-color-field">
-                  <span>{selectedPreviewMeta.tag === "SVG" ? "Shape color" : "Text color"}</span>
-                  <input type="color" value={selectedStyle.color || "#334155"} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, color: event.target.value }))} />
-                </label>
+              {canEditBoxStyle && (
+                <label className="admin-field"><span>Element opacity: {opacityValue}%</span><input type="range" min="0" max="100" value={opacityValue} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, opacity: Number(event.target.value) }))} /></label>
               )}
-              {!isImageElement && !isVideoElement && canEditTextStyle && (
+              {canEditBoxStyle && (
                 <>
-                  <label className="admin-field"><span>Text size</span><input type="range" min="12" max="72" value={parseInt(selectedStyle.fontSize, 10) || 24} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, fontSize: `${event.target.value}px` }))} /></label>
-                  <label className="admin-field"><span>Font</span><select value={selectedStyle.fontFamily || ""} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, fontFamily: event.target.value }))}><option value="">Default</option><option value="Inter, sans-serif">Inter</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option></select></label>
+                  <label className="admin-field"><span>Width</span><input type="range" min="10" max="100" value={selectedStyle.layout?.width ?? Math.min(100, Math.round((selectedPreviewMeta.width / (selectedPreviewMeta.parentWidth || selectedPreviewMeta.width || 1)) * 100))} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, layout: { ...value.layout, width: Number(event.target.value) } }))} /></label>
+                  <label className="admin-field"><span>Height</span><input type="range" min="24" max="600" value={selectedStyle.layout?.height ?? Math.max(24, Math.min(600, Math.round(selectedPreviewMeta.height || 100)))} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, layout: { ...value.layout, height: Number(event.target.value) } }))} /></label>
                 </>
               )}
-              {!isImageElement && !isVideoElement && (
-                <label className="admin-field admin-color-field"><span>Element background</span><input type="color" value={selectedStyle.backgroundColor || "#ffffff"} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, backgroundColor: event.target.value }))} /></label>
+              {section === "hero" && ["primaryButton", "secondaryButton"].includes(selectedPreviewElement) && (
+                <label className="admin-field">
+                  <span>Hover scale</span>
+                  <input type="range" min="1" max="1.2" step="0.01" value={selectedStyle.hoverScale ?? 1.05} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, hoverScale: Number(event.target.value) }))} />
+                </label>
               )}
-              <label className="admin-field"><span>Element opacity: {selectedStyle.opacity ?? 100}%</span><input type="range" min="0" max="100" value={selectedStyle.opacity ?? 100} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, opacity: Number(event.target.value) }))} /></label>
-              <label className="admin-field admin-color-field"><span>Border color</span><input type="color" value={selectedStyle.borderColor || "#e1e6ed"} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, borderColor: event.target.value, borderWidth: value.borderWidth || 1 }))} /></label>
-              <label className="admin-field"><span>Border width</span><input type="range" min="0" max="8" value={selectedStyle.borderWidth || 0} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, borderWidth: Number(event.target.value) }))} /></label>
-              <label className="admin-field"><span>Corner radius</span><input type="range" min="0" max="48" value={parseInt(selectedStyle.borderRadius, 10) || 0} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, borderRadius: `${event.target.value}px` }))} /></label>
-              <label className="admin-field"><span>Width</span><input type="range" min="10" max="100" value={selectedStyle.layout?.width ?? Math.min(100, Math.round((selectedPreviewMeta.width / (selectedPreviewMeta.parentWidth || selectedPreviewMeta.width || 1)) * 100))} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, layout: { ...value.layout, width: Number(event.target.value) } }))} /></label>
-              <label className="admin-field"><span>Height</span><input type="range" min="24" max="600" value={selectedStyle.layout?.height ?? Math.max(24, Math.min(600, Math.round(selectedPreviewMeta.height || 100)))} onChange={(event) => updatePreviewValue(selectedPreviewElement, (value) => ({ ...value, layout: { ...value.layout, height: Number(event.target.value) } }))} /></label>
             </div>
           )}
         </div>
       )}
     </div>
+    </>
   );
 }
 
@@ -1259,7 +1386,7 @@ function StringList({ title, items, onChange, placeholder }) {
       {safeItems.map((item, index) => (
         <div
           className="admin-sortable-entry admin-list-row"
-          key={`${index}-${item}`}
+          key={`item-${index}`}
           onDragOver={sort.onDragOver}
           onDrop={(event) => sort.onDrop(event, index)}
         >
@@ -1283,25 +1410,61 @@ function TimelineEditor({ title, items, onChange }) {
   const safeItems = Array.isArray(items) ? items : [];
   const sort = useSortableList(safeItems, onChange);
   const update = (index, key, value) => onChange(safeItems.map((item, i) => i === index ? { ...item, [key]: value } : item));
+  const isEducation = title.toLowerCase().includes("education");
   return (
-    <div className="admin-list">
+    <section className="admin-list admin-timeline-editor">
       <div className="admin-list-heading">
-        <strong>{title}</strong>
-        <button type="button" className="admin-icon-button" onClick={() => onChange([...safeItems, { period: "", detail: "" }])}>
-          <Plus size={16} /> Add
+        <div>
+          <strong>{title}</strong>
+          <small>{isEducation ? "Add one record for each course or qualification." : "Add one record for each role or placement."}</small>
+        </div>
+        <button type="button" className="admin-icon-button" onClick={() => onChange([...safeItems, {
+          period: "", detail: "", course: "", institution: "", score: "", company: "", role: "", location: "",
+          startDate: "", endDate: "", duration: "", status: isEducation ? "Pursuing" : "Currently working", description: "",
+        }])}>
+          <Plus size={16} /> Add {isEducation ? "education" : "experience"}
         </button>
       </div>
       {safeItems.map((item, index) => (
-        <div className="admin-sortable-entry" key={`${title}-${index}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
+        <div className="admin-sortable-entry admin-timeline-sortable" key={`${title}-${index}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
           <SortControls index={index} count={safeItems.length} sort={sort} label={`${title} ${index + 1}`} />
-          <div className="admin-repeat-card">
-            <input aria-label={`${title} period ${index + 1}`} placeholder="Year or date range" value={item.period ?? ""} onChange={(event) => update(index, "period", event.target.value)} />
-            <input aria-label={`${title} details ${index + 1}`} placeholder="School, degree, role or organization" value={item.detail ?? ""} onChange={(event) => update(index, "detail", event.target.value)} />
+          <article className="admin-repeat-card admin-timeline-card">
+            <div className="admin-grid two admin-timeline-fields">
+              {isEducation ? (
+                <>
+                  <Field label="Course / degree" value={item.course ?? item.detail} onChange={(value) => update(index, "course", value)} />
+                  <Field label="Institution name" value={item.institution} onChange={(value) => update(index, "institution", value)} />
+                  <Field label="Score / CGPA / percentage (optional)" value={item.score} onChange={(value) => update(index, "score", value)} />
+                </>
+              ) : (
+                <>
+                  <Field label="Role" value={item.role ?? item.detail} onChange={(value) => update(index, "role", value)} />
+                  <Field label="Company / organization" value={item.company} onChange={(value) => update(index, "company", value)} />
+                </>
+              )}
+              <Field label={isEducation ? "Study period" : "Employment period"} value={item.duration ?? item.period ?? [item.startDate, item.endDate].filter(Boolean).join(" – ")} onChange={(value) => update(index, "duration", value)} hint="For example: 2023–2027 or 2 years." />
+              <Field label="Location / work arrangement" value={item.location} onChange={(value) => update(index, "location", value)} hint="For example: Pune, India or Remote." />
+              <label className="admin-field">
+                <span>Status</span>
+                <select value={item.status || (isEducation ? "Completed" : "Currently working")} onChange={(event) => update(index, "status", event.target.value)}>
+                  {(isEducation ? ["Completed", "Pursuing"] : ["Completed", "Currently working"]).map((status) => <option key={status} value={status}>{status}</option>)}
+                </select>
+              </label>
+              <div className="admin-timeline-dates">
+                <Field label="Start date (optional)" value={item.startDate} onChange={(value) => update(index, "startDate", value)} />
+                <Field label="End date (optional)" value={item.endDate} onChange={(value) => update(index, "endDate", value)} />
+              </div>
+              {!isEducation && (
+                <div className="admin-timeline-description-field">
+                  <Field label="Responsibilities / achievements" value={item.description} onChange={(value) => update(index, "description", value)} multiline />
+                </div>
+              )}
+            </div>
             <button type="button" aria-label={`Remove ${title} ${index + 1}`} className="admin-remove" onClick={() => onChange(safeItems.filter((_, i) => i !== index))}><Trash2 size={16} /></button>
-          </div>
+          </article>
         </div>
       ))}
-    </div>
+    </section>
   );
 }
 
@@ -1309,6 +1472,9 @@ function ProjectEditor({ items, onChange }) {
   const safeItems = Array.isArray(items) ? items : [];
   const sort = useSortableList(safeItems, onChange);
   const update = (index, key, value) => onChange(safeItems.map((item, i) => i === index ? { ...item, [key]: value } : item));
+  const updateCover = (index, key, value) => onChange(safeItems.map((item, i) => i === index
+    ? { ...item, [key]: value, [key === "bgImage" ? "bgVideo" : "bgImage"]: value ? "" : item[key === "bgImage" ? "bgVideo" : "bgImage"] }
+    : item));
   return (
     <div className="admin-list">
       <div className="admin-list-heading">
@@ -1316,7 +1482,7 @@ function ProjectEditor({ items, onChange }) {
         <button type="button" className="admin-icon-button" onClick={() => onChange([...safeItems, { name: "", description: "", bgImage: "", link: "", tags: [], includeInResume: true }])}><Plus size={16} /> Add project</button>
       </div>
       {safeItems.map((project, index) => (
-        <div className="admin-sortable-entry admin-sortable-project" key={`${index}-${project.name}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
+        <div className="admin-sortable-entry admin-sortable-project" key={`project-${index}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
           <SortControls index={index} count={safeItems.length} sort={sort} label={`project ${index + 1}`} />
           <details className="admin-repeat-card admin-project-card">
             <summary>
@@ -1330,7 +1496,8 @@ function ProjectEditor({ items, onChange }) {
               <Field label="Project URL" value={project.link} onChange={(value) => update(index, "link", value)} type="url" />
             </div>
             <Field label="Description" value={project.description} onChange={(value) => update(index, "description", value)} multiline />
-            <ImageField label="Cover image" value={project.bgImage} defaultName={`/media/images/project-${index + 1}-cover.png`} onChange={(value) => update(index, "bgImage", value)} />
+            <ImageField label="Cover image or GIF" value={project.bgImage} defaultName={`/media/images/project-${index + 1}-cover.png`} onChange={(value) => updateCover(index, "bgImage", value)} />
+            <VideoField label="Cover video" value={project.bgVideo} defaultName={`/media/videos/project-${index + 1}-cover.mp4`} onChange={(value) => updateCover(index, "bgVideo", value)} hint="Only one cover image/GIF or video can be active at a time." />
             <StringList
               title="Technology tags"
               items={project.tags ?? []}
@@ -1364,7 +1531,7 @@ function CertificateEditor({ items, onChange }) {
       {certificates.map((certificate, index) => (
         <div
           className="admin-sortable-entry admin-sortable-project"
-          key={`${index}-${certificate.name}`}
+          key={`certificate-${index}`}
           onDragOver={sort.onDragOver}
           onDrop={(event) => sort.onDrop(event, index)}
         >
@@ -1390,7 +1557,7 @@ function CertificateEditor({ items, onChange }) {
               <Field label="Date or year" value={certificate.date} onChange={(value) => update(index, "date", value)} />
               <Field label="Certificate URL" value={certificate.link} onChange={(value) => update(index, "link", value)} type="url" />
             </div>
-            <Field label="Short description (optional)" value={certificate.description} onChange={(value) => update(index, "description", value)} multiline />
+            <Field label="What I learned (optional)" value={certificate.description} onChange={(value) => update(index, "description", value)} multiline />
             <ImageField
               label="Certificate image"
               value={certificate.image}
@@ -1408,7 +1575,7 @@ function CertificateEditor({ items, onChange }) {
   );
 }
 
-function SocialEditor({ items, onChange, description }) {
+function SocialEditor({ items, onChange, description, showVideos = true }) {
   const safeItems = Array.isArray(items) ? items : [];
   const sort = useSortableList(safeItems, onChange);
   const update = (index, key, value) => onChange(safeItems.map((item, i) => i === index ? { ...item, [key]: value } : item));
@@ -1422,12 +1589,12 @@ function SocialEditor({ items, onChange, description }) {
         <button type="button" className="admin-icon-button" onClick={() => onChange([...safeItems, { label: "", url: "", video: "" }])}><Plus size={16} /> Add link</button>
       </div>
       {safeItems.map((item, index) => (
-        <div className="admin-sortable-entry" key={`${index}-${item.label}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
+        <div className="admin-sortable-entry" key={`social-${index}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
           <SortControls index={index} count={safeItems.length} sort={sort} label={`social link ${index + 1}`} />
-          <div className="admin-repeat-card admin-social-card">
+          <div className={`admin-repeat-card admin-social-card${showVideos ? "" : " admin-social-card-links-only"}`}>
             <input aria-label={`Social label ${index + 1}`} placeholder="Platform" value={item.label ?? ""} onChange={(event) => update(index, "label", event.target.value)} />
             <input aria-label={`Social URL ${index + 1}`} placeholder="https://..." value={item.url ?? ""} onChange={(event) => update(index, "url", event.target.value)} />
-            <VideoField label={`${item.label || "Social"} icon video`} value={item.video} defaultName={`/media/videos/social-${index + 1}.mp4`} onChange={(value) => update(index, "video", value)} />
+            {showVideos && <VideoField label={`${item.label || "Social"} icon video`} value={item.video} defaultName={`/media/videos/social-${index + 1}.mp4`} onChange={(value) => update(index, "video", value)} />}
             <button type="button" aria-label={`Remove social link ${index + 1}`} className="admin-remove" onClick={() => onChange(safeItems.filter((_, i) => i !== index))}><Trash2 size={16} /></button>
           </div>
         </div>
@@ -1486,7 +1653,7 @@ function SkillsEditor({ items, onChange }) {
   return (
     <div className="admin-skills-list">
       {skills.map((skill, index) => (
-        <div className="admin-sortable-entry admin-skill-entry" key={`${skill.name}-${index}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
+        <div className="admin-sortable-entry admin-skill-entry" key={`skill-${index}`} onDragOver={sort.onDragOver} onDrop={(event) => sort.onDrop(event, index)}>
           <SortControls index={index} count={skills.length} sort={sort} label={skill.name || `skill ${index + 1}`} />
           <details className="admin-skill-card">
             <summary>
@@ -1500,52 +1667,16 @@ function SkillsEditor({ items, onChange }) {
               <input aria-label={`Skill proficiency ${index + 1}`} type="number" min="0" max="100" value={skill.percent ?? 0} onChange={(event) => update(index, "percent", Math.min(100, Math.max(0, Number(event.target.value))))} />
               <button type="button" aria-label={`Remove ${skill.name || `skill ${index + 1}`}`} className="admin-remove" onClick={() => onChange(skills.filter((_, i) => i !== index))}><Trash2 size={16} /></button>
             </div>
-            <details className="admin-skill-appearance-controls">
-              <summary>More appearance</summary>
-              <div className="admin-grid two">
-                <label className="admin-field">
-                  <span>Badge corner radius</span>
-                  <select value={skill.borderRadius ?? ""} onChange={(event) => update(index, "borderRadius", event.target.value)}>
-                    <option value="">Default</option>
-                    {["8px", "12px", "16px", "24px", "50%"].map((radius) => <option key={radius} value={radius}>{radius}</option>)}
-                  </select>
-                </label>
-              </div>
-              <label className="admin-checkbox admin-resume-visibility">
-                <input type="checkbox" checked={skill.includeInResume !== false} onChange={(event) => update(index, "includeInResume", event.target.checked)} />
-                Include this skill on the resume
-              </label>
-            </details>
+            <label className="admin-checkbox admin-resume-visibility">
+              <input type="checkbox" checked={skill.includeInResume !== false} onChange={(event) => update(index, "includeInResume", event.target.checked)} />
+              Include this skill on the resume
+            </label>
           </details>
         </div>
       ))}
       <button type="button" className="admin-secondary-button" onClick={() => onChange([...skills, { name: "", image: "", percent: 50, ...getDefaultSkillPosition(skills.length) }])}>
         <Plus size={16} /> Add skill
       </button>
-    </div>
-  );
-}
-
-function AccentPicker({ label, value, onChange }) {
-  return (
-    <div className="admin-field">
-      <span>{label}</span>
-      <div className="admin-palette">
-        {palette.map((color) => (
-          <button
-            type="button"
-            key={color}
-            aria-label={`${label}: use ${color}`}
-            aria-pressed={value === color}
-            style={{ backgroundColor: color }}
-            onClick={() => onChange(color)}
-          />
-        ))}
-        <label className="admin-color-custom">
-          Custom
-          <input type="color" value={value} onChange={(event) => onChange(event.target.value)} />
-        </label>
-      </div>
     </div>
   );
 }
@@ -1658,6 +1789,12 @@ export default function AdminPortal({
   const [draftName, setDraftName] = useState("");
   const [selectedDraftId, setSelectedDraftId] = useState("");
   const [previewDraft, setPreviewDraft] = useState(null);
+  const [customPaletteDraft, setCustomPaletteDraft] = useState({
+    label: "",
+    base: "#0B0B0C",
+    surface: "#8A8D93",
+    accent: "#C81023",
+  });
 
   const change = (section, key, value) => onChange((current) => ({ ...current, [section]: { ...current[section], [key]: value } }));
   const saveSettings = () => localStorage.setItem(REPO_SETTINGS_KEY, JSON.stringify(credentials));
@@ -1880,7 +2017,7 @@ export default function AdminPortal({
       case "personal":
         return (
           <>
-            <SectionHeading title="Personal information" description="Manage your profile, contact details and social destinations. Social links are shared with the portfolio contact section." />
+            <SectionHeading title="Personal information" description="Manage your profile, contact details and social destinations. Contact-section videos are configured separately." />
             <div className="admin-grid two">
               <Field label="Full name" value={portfolio.personal.name} onChange={(value) => change("personal", "name", value)} />
               <Field label="Professional title" value={portfolio.personal.role} onChange={(value) => change("personal", "role", value)} />
@@ -1900,7 +2037,8 @@ export default function AdminPortal({
             <SocialEditor
               items={portfolio.contact.socials}
               onChange={(value) => change("contact", "socials", value)}
-              description="These destinations are also used by the Contact section."
+              description="These URLs are shared with Contact. Configure their icon videos in the Contact section."
+              showVideos={false}
             />
           </>
         );
@@ -1916,18 +2054,8 @@ export default function AdminPortal({
               <Field label="Secondary button" value={portfolio.hero.secondaryButton} onChange={(value) => change("hero", "secondaryButton", value)} />
               <Field label="Secondary button URL" value={portfolio.hero.secondaryButtonUrl} onChange={(value) => change("hero", "secondaryButtonUrl", value)} type="url" hint="Use an internal anchor such as #contact or a full URL." />
             </div>
-            <ImageField label="Home page illustration" value={portfolio.hero.image} defaultName="/media/images/images.webp" onChange={(value) => change("hero", "image", value)} />
+            <ImageField label="Home page illustration" value={portfolio.hero.image} onChange={(value) => change("hero", "image", value)} />
             <StringList title="Intro sentences" items={portfolio.hero.descriptions} onChange={(value) => change("hero", "descriptions", value)} placeholder="A short introduction" />
-            <div className="admin-grid two">
-              <label className="admin-checkbox admin-resume-visibility">
-                <input type="checkbox" checked={portfolio.hero.showSolidTriangle !== false} onChange={(event) => change("hero", "showSolidTriangle", event.target.checked)} />
-                Show solid home decoration
-              </label>
-              <label className="admin-checkbox admin-resume-visibility">
-                <input type="checkbox" checked={portfolio.hero.showImageTriangle !== false} onChange={(event) => change("hero", "showImageTriangle", event.target.checked)} />
-                Show image home decoration
-              </label>
-            </div>
             <SectionAppearanceEditor section="hero" label="Home page" portfolio={portfolio} onChange={onChange} />
           </>
         );
@@ -1942,6 +2070,16 @@ export default function AdminPortal({
               <Field label="Education heading" value={portfolio.about.educationTitle} onChange={(value) => change("about", "educationTitle", value)} />
               <Field label="Experience heading" value={portfolio.about.experienceTitle} onChange={(value) => change("about", "experienceTitle", value)} />
             </div>
+            <div className="admin-grid two">
+              <ImageField label="Profile portrait" value={portfolio.about.portrait} defaultName="/media/images/profile-portrait.png" onChange={(value) => change("about", "portrait", value)} />
+              <label className="admin-field admin-color-field">
+                <span>Portrait background (transparent by default)</span>
+                <div className="admin-portrait-background-control">
+                  <input type="color" value={portfolio.about.portraitBackground || "#ffffff"} onChange={(event) => change("about", "portraitBackground", event.target.value)} />
+                  <button type="button" className="admin-secondary-button" onClick={() => change("about", "portraitBackground", "")}>Use transparent background</button>
+                </div>
+              </label>
+            </div>
             <Field label="Biography" value={portfolio.about.description} onChange={(value) => change("about", "description", value)} multiline />
             <TimelineEditor title="Education" items={portfolio.about.education} onChange={(value) => change("about", "education", value)} />
             <TimelineEditor title="Experience" items={portfolio.about.experience} onChange={(value) => change("about", "experience", value)} />
@@ -1953,6 +2091,16 @@ export default function AdminPortal({
           <>
             <SectionHeading title="Skills" description="Drag and resize badges in the preview. Expand a skill below to edit its name, icon or proficiency." />
             <SectionPreview section="skills" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
+            <button
+              type="button"
+              className="admin-secondary-button admin-reset-skill-positions"
+              onClick={() => onChange((current) => ({
+                ...current,
+                skills: current.skills.map((skill, index) => ({ ...skill, ...getDefaultSkillPosition(index) })),
+              }))}
+            >
+              Restore default badge positions
+            </button>
             <SkillsEditor
               items={portfolio.skills}
               onChange={(skills) => onChange((current) => ({ ...current, skills }))}
@@ -2039,64 +2187,224 @@ export default function AdminPortal({
       case "resume":
         return (
           <>
-            <SectionHeading title="Resume" description="The resume page uses your portfolio details in a concise, ATS-friendly layout. Download PDF opens the browser's print-to-PDF dialog." />
+            <SectionHeading title="Resume" description="The resume uses a standardized, non-editable professional layout. Configure only its QR destinations below." />
             <SectionPreview section="resume" portfolio={portfolio} isDarkTheme={isDarkTheme} onThemeChange={onThemeChange} onChange={onChange} />
-            <Field label="Professional summary" value={portfolio.resume.summary} onChange={(value) => change("resume", "summary", value)} multiline />
             <div className="admin-grid two">
               <ImageField label="Portfolio QR SVG or image" value={portfolio.qrCodes?.portfolioImage} defaultName="/media/images/portfolio_qrcode.svg" onChange={(value) => change("qrCodes", "portfolioImage", value)} />
               <ImageField label="Resume QR SVG or image" value={portfolio.qrCodes?.resumeImage} defaultName="/media/images/resume_qrcode.svg" onChange={(value) => change("qrCodes", "resumeImage", value)} />
+              <Field label="Portfolio URL" value={portfolio.qrCodes?.portfolioUrl || ""} onChange={(value) => change("qrCodes", "portfolioUrl", value)} type="url" hint="Leave blank to use the current portfolio URL." />
             </div>
             <small className="admin-qr-hint">Upload SVG QR artwork for each destination. If a custom image is not set, a QR is generated automatically. Uploaded SVGs are saved as portfolio_qrcode.svg or resume_qrcode.svg.</small>
-            <SectionAppearanceEditor section="resume" label="Resume" portfolio={portfolio} onChange={onChange} />
           </>
         );
       case "design": {
-        const changeThemeColor = (key, value) => change("site", "themeColors", { ...portfolio.site.themeColors, [key]: value });
+        const availablePalettes = [...colorPalettes, ...(portfolio.site.customPalettes ?? [])];
+        const activePalette = getColorPalette(portfolio.site);
+        const applyPalette = (paletteOrId) => {
+          const palette = typeof paletteOrId === "string"
+            ? availablePalettes.find((item) => item.id === paletteOrId)
+            : paletteOrId;
+          if (!palette) return;
+          onChange((current) => ({
+            ...current,
+            site: {
+              ...current.site,
+              colorPaletteId: palette.id,
+              mainBackgroundLight: palette.surface,
+              mainBackgroundDark: palette.base,
+              accentLight: palette.accent,
+              accentDark: palette.accent,
+              themeColors: getPaletteThemeColors(palette),
+            },
+          }));
+        };
+        const deleteCustomPalette = (palette) => {
+          if (!window.confirm(`Delete the "${palette.label}" color combination?`)) return;
+          onChange((current) => {
+            const customPalettes = (current.site.customPalettes ?? []).filter((item) => item.id !== palette.id);
+            if (current.site.colorPaletteId !== palette.id) {
+              return { ...current, site: { ...current.site, customPalettes } };
+            }
+            const fallback = colorPalettes.find((item) => item.id === "jet-cherry") ?? colorPalettes[0];
+            return {
+              ...current,
+              site: {
+                ...current.site,
+                customPalettes,
+                colorPaletteId: fallback.id,
+                mainBackgroundLight: fallback.surface,
+                mainBackgroundDark: fallback.base,
+                accentLight: fallback.accent,
+                accentDark: fallback.accent,
+                themeColors: getPaletteThemeColors(fallback),
+              },
+            };
+          });
+          setNotice(`${palette.label} color combination deleted.`);
+        };
+        const saveCustomPalette = () => {
+          const label = customPaletteDraft.label.trim();
+          if (!label) {
+            setError("Enter a name for your color combination.");
+            return;
+          }
+          if (availablePalettes.some((item) => item.label.toLowerCase() === label.toLowerCase())) {
+            setError("A color combination with that name already exists.");
+            return;
+          }
+          const palette = {
+            ...customPaletteDraft,
+            id: `custom-${Date.now()}`,
+            label,
+          };
+          onChange((current) => ({
+            ...current,
+            site: {
+              ...current.site,
+              customPalettes: [...(current.site.customPalettes ?? []), palette],
+            },
+          }));
+          applyPalette(palette);
+          setCustomPaletteDraft((current) => ({ ...current, label: "" }));
+          setError("");
+          setNotice(`${label} color combination saved and applied.`);
+        };
         const changeMainBackground = (key, value) => onChange((current) => {
           const nextSite = { ...current.site, [key]: value };
-          if (value && key === "backgroundImage") {
+          const typeByField = { backgroundImage: "image", backgroundVideo: "video" };
+          if (typeByField[key] && value) {
+            nextSite.backgroundType = typeByField[key];
+            nextSite.backgroundEnabled = true;
+            if (key !== "backgroundImage") nextSite.backgroundImage = "";
+            if (key !== "backgroundVideo") nextSite.backgroundVideo = "";
+          } else if (key === "backgroundType") {
+            nextSite.backgroundImage = "";
             nextSite.backgroundVideo = "";
             nextSite.backgroundColor = "";
-          } else if (value && key === "backgroundVideo") {
-            nextSite.backgroundImage = "";
-            nextSite.backgroundColor = "";
-          } else if (value && key === "backgroundColor") {
-            nextSite.backgroundImage = "";
-            nextSite.backgroundVideo = "";
+            nextSite.backgroundOpacity = 18;
           }
           return { ...current, site: nextSite };
         });
         return (
           <>
-            <SectionHeading title="Brand & design" description="Set site-wide branding, themes, music, intro media and section Rive animations." />
+            <SectionHeading title="Brand & design" description="Set the portfolio palette, branding, intro media, background and Rive animations." />
             <Field label="Website title" value={portfolio.site.title} onChange={(value) => change("site", "title", value)} />
-            <div className="admin-grid two">
-              <ImageField label="Light-mode logo" value={portfolio.site.logoLight} defaultName="/media/images/logo-light.png" onChange={(value) => change("site", "logoLight", value)} />
-              <ImageField label="Dark-mode logo" value={portfolio.site.logoDark} defaultName="/media/images/logo-dark.png" onChange={(value) => change("site", "logoDark", value)} />
-              <ImageField label="Website background image" value={portfolio.site.backgroundImage} defaultName="/media/images/site-background.png" onChange={(value) => changeMainBackground("backgroundImage", value)} />
-              <VideoField label="Main background video" value={portfolio.site.backgroundVideo} defaultName="/media/videos/site-background.mp4" onChange={(value) => changeMainBackground("backgroundVideo", value)} hint="Choose whether this video plays normally or is scrubbed as you scroll." />
-              <VideoField label="Intro video" value={portfolio.site.introVideo} defaultName="/media/videos/ayo.mp4" onChange={(value) => change("site", "introVideo", value)} />
-              <AudioField label="Main theme background music" value={portfolio.site.backgroundMusic} defaultName="/media/audio/background-music.mp3" onChange={(value) => change("site", "backgroundMusic", value)} />
+            <label className="admin-field">
+              <span>Portfolio font family</span>
+              <select value={portfolio.site.fontFamily || DEFAULT_PORTFOLIO_FONT} onChange={(event) => change("site", "fontFamily", event.target.value)}>
+                {FONT_FAMILIES.map((font) => <option value={font.value} key={font.value}>{font.label}</option>)}
+              </select>
+              <small>Applies to portfolio pages and their live previews. Georgia is the default.</small>
+            </label>
+            <label className="admin-field">
+              <span>Resume and dashboard font family</span>
+              <select value={portfolio.site.resumeFontFamily || DEFAULT_RESUME_FONT} onChange={(event) => change("site", "resumeFontFamily", event.target.value)}>
+                {FONT_FAMILIES.map((font) => <option value={font.value} key={font.value}>{font.label}</option>)}
+              </select>
+              <small>Applies to the resume and dashboard UI, independently of the portfolio font.</small>
+            </label>
+            <label className="admin-field">
+              <span>Website color combination (60 / 30 / 10)</span>
+              <select value={portfolio.site.colorPaletteId || "jet-cherry"} onChange={(event) => applyPalette(event.target.value)}>
+                {availablePalettes.map((palette) => <option value={palette.id} key={palette.id}>{palette.label}</option>)}
+              </select>
+              <small>60% base, 30% surface, 10% accent. Your palette is applied to both light and dark preview modes.</small>
+            </label>
+            <div className="admin-palette-preview" aria-label="Selected palette colors">
+              {activePalette && (
+                <>
+                  <span style={{ backgroundColor: activePalette.base }} title="60% primary" />
+                  <span style={{ backgroundColor: activePalette.surface }} title="30% secondary" />
+                  <span style={{ backgroundColor: activePalette.accent }} title="10% accent" />
+                </>
+              )}
             </div>
-            <label className="admin-field admin-color-field">
-              <span>Main background color</span>
-              <input type="color" value={portfolio.site.backgroundColor || "#ffffff"} onChange={(event) => changeMainBackground("backgroundColor", event.target.value)} />
-              {portfolio.site.backgroundColor && <button type="button" className="admin-text-button" onClick={() => changeMainBackground("backgroundColor", "")}>Clear background color</button>}
-            </label>
-            <label className="admin-field admin-opacity-field">
-              <span>Main background color opacity: {portfolio.site.backgroundColorOpacity ?? 100}%</span>
-              <input type="range" min="0" max="100" step="1" value={portfolio.site.backgroundColorOpacity ?? 100} onChange={(event) => change("site", "backgroundColorOpacity", Number(event.target.value))} />
-              <input aria-label="Main background color opacity percentage" type="number" min="0" max="100" value={portfolio.site.backgroundColorOpacity ?? 100} onChange={(event) => change("site", "backgroundColorOpacity", Math.min(100, Math.max(0, Number(event.target.value) || 0)))} />
-              <small>Backgrounds are exclusive: setting an image, video, or color clears the other two.</small>
-            </label>
-            <label className="admin-checkbox"><input type="checkbox" checked={Boolean(portfolio.site.introVideoSound)} onChange={(event) => change("site", "introVideoSound", event.target.checked)} /> Allow intro video sound (visitors can also enable it on the intro screen)</label>
-            <label className="admin-field admin-opacity-field">
-              <span>Main background video opacity: {Math.round((Number(portfolio.site.backgroundVideoOpacity) || 0) * 100)}%</span>
-              <input type="range" min="0" max="0.65" step="0.05" value={portfolio.site.backgroundVideoOpacity ?? 0.18} onChange={(event) => change("site", "backgroundVideoOpacity", Number(event.target.value))} />
-              <input aria-label="Main background video opacity percentage" type="number" min="0" max="65" value={Math.round((Number(portfolio.site.backgroundVideoOpacity) || 0) * 100)} onChange={(event) => change("site", "backgroundVideoOpacity", Math.min(0.65, Math.max(0, Number(event.target.value) || 0) / 100))} />
-            </label>
+            <section className="admin-section-media admin-custom-palette">
+              <h3>Create a color combination</h3>
+              <Field label="Combination name" value={customPaletteDraft.label} onChange={(value) => setCustomPaletteDraft((current) => ({ ...current, label: value }))} />
+              <div className="admin-grid two">
+                {[
+                  ["base", "Primary color · 60%"],
+                  ["surface", "Secondary color · 30%"],
+                  ["accent", "Accent color · 10%"],
+                ].map(([key, label]) => (
+                  <label className="admin-field admin-color-field" key={key}>
+                    <span>{label}</span>
+                    <input type="color" value={customPaletteDraft[key]} onChange={(event) => setCustomPaletteDraft((current) => ({ ...current, [key]: event.target.value }))} />
+                  </label>
+                ))}
+              </div>
+              <button type="button" className="admin-primary-button compact" onClick={saveCustomPalette} disabled={!customPaletteDraft.label.trim()}>
+                <Plus size={16} /> Save and apply combination
+              </button>
+              {(portfolio.site.customPalettes ?? []).length > 0 && (
+                <div className="admin-custom-palette-list">
+                  <strong>Saved color combinations</strong>
+                  {(portfolio.site.customPalettes ?? []).map((palette) => (
+                    <div className="admin-custom-palette-item" key={palette.id}>
+                      <span>{palette.label}</span>
+                      <button type="button" className="admin-icon-button admin-danger-button" aria-label={`Delete ${palette.label} color combination`} onClick={() => deleteCustomPalette(palette)}>
+                        <Trash2 size={15} /> Delete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+            <div className="admin-grid two">
+              <ImageField
+                label="Portfolio logo (shared across themes)"
+                value={portfolio.site.logoLight}
+                defaultName="/media/images/ayo.png"
+                onChange={(value) => onChange((current) => ({
+                  ...current,
+                  site: { ...current.site, logoLight: value, logoDark: value },
+                }))}
+              />
+              <VideoField label="Desktop intro video" value={portfolio.site.introVideo} defaultName="/media/videos/ayo.mp4" onChange={(value) => change("site", "introVideo", value)} />
+              <VideoField label="Mobile intro video (optional)" value={portfolio.site.introVideoMobile} defaultName="/media/videos/ayo-mobile.mp4" onChange={(value) => change("site", "introVideoMobile", value)} hint="Used on screens 767px wide or narrower. Leave blank to use the desktop intro." />
+              <AudioField label="Main theme background music" value={portfolio.site.backgroundMusic} defaultName="/media/audio/Blinks_sake.mp3" onChange={(value) => change("site", "backgroundMusic", value)} />
+            </div>
+            <section className="admin-section-media">
+              <h3>Main website background</h3>
+              <label className="admin-checkbox">
+                <input type="checkbox" checked={Boolean(portfolio.site.backgroundEnabled)} onChange={(event) => changeMainBackground("backgroundEnabled", event.target.checked)} />
+                Enable custom background
+              </label>
+              {portfolio.site.backgroundEnabled && (
+                <>
+                  <label className="admin-field">
+                    <span>Background type</span>
+                    <select value={portfolio.site.backgroundType === "video" ? "video" : "image"} onChange={(event) => changeMainBackground("backgroundType", event.target.value)}>
+                      <option value="image">Image / GIF</option>
+                      <option value="video">Video</option>
+                    </select>
+                  </label>
+                  {portfolio.site.backgroundType !== "video" && <ImageField label="Website background image / GIF" value={portfolio.site.backgroundImage} defaultName="/media/images/site-background.png" onChange={(value) => changeMainBackground("backgroundImage", value)} />}
+                  {portfolio.site.backgroundType === "video" && <VideoField label="Website background video" value={portfolio.site.backgroundVideo} defaultName="/media/videos/site-background.mp4" onChange={(value) => changeMainBackground("backgroundVideo", value)} />}
+                  <label className="admin-field admin-opacity-field">
+                    <span>Background opacity: {portfolio.site.backgroundOpacity ?? 18}%</span>
+                    <input type="range" min="0" max="100" value={portfolio.site.backgroundOpacity ?? 18} onChange={(event) => change("site", "backgroundOpacity", Number(event.target.value))} />
+                  </label>
+                  <div className="admin-grid two">
+                    <label className="admin-field">
+                      <span>Background position</span>
+                      <select value={portfolio.site.backgroundPosition || "center"} onChange={(event) => change("site", "backgroundPosition", event.target.value)}>
+                        {["center", "top", "bottom", "left", "right"].map((position) => <option key={position} value={position}>{position}</option>)}
+                      </select>
+                    </label>
+                    <label className="admin-field">
+                      <span>Background size</span>
+                      <select value={portfolio.site.backgroundSize || "cover"} onChange={(event) => change("site", "backgroundSize", event.target.value)}>
+                        {["cover", "contain", "auto"].map((size) => <option key={size} value={size}>{size}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                </>
+              )}
+            </section>
             <label className="admin-checkbox">
-              <input type="checkbox" checked={portfolio.site.backgroundVideoScroll !== false} onChange={(event) => change("site", "backgroundVideoScroll", event.target.checked)} />
+              <input type="checkbox" disabled={!portfolio.site.backgroundEnabled || portfolio.site.backgroundType !== "video"} checked={portfolio.site.backgroundVideoScroll !== false} onChange={(event) => change("site", "backgroundVideoScroll", event.target.checked)} />
               Scrub background video with page scrolling
             </label>
             <small className="admin-media-hint">When enabled, scrolling forward or backward scrubs through the video. Turn it off to play the video normally on a loop.</small>
@@ -2106,7 +2414,7 @@ export default function AdminPortal({
               <small>Adjust how quickly the video advances as you scroll; the full clip still spans the page.</small>
             </label>
             <div className="admin-divider" />
-            <SectionHeading title="Dashboard appearance" description="Choose the dashboard color theme and accent. These settings only affect the control room." />
+            <SectionHeading title="Dashboard appearance" description="Choose a light or dark control-room display." />
             <div className="admin-grid two">
               <div className="admin-field">
                 <span>Dashboard theme</span>
@@ -2120,23 +2428,6 @@ export default function AdminPortal({
                   Switch to {portfolio.site.dashboardTheme === "dark" ? "light" : "dark"} dashboard theme
                 </button>
               </div>
-              <Field label="Dashboard accent color" type="color" value={portfolio.site.dashboardAccent} onChange={(value) => change("site", "dashboardAccent", value)} />
-            </div>
-            <div className="admin-divider" />
-            <SectionHeading title="Component colors" description="Change shared text, surface and border colors for both themes. Accent colors control buttons and highlights." />
-            <div className="admin-grid two">
-              {Object.entries({
-                textLight: "Light theme text",
-                textDark: "Dark theme text",
-                mutedLight: "Light theme secondary text",
-                mutedDark: "Dark theme secondary text",
-                surfaceLight: "Light theme panel color",
-                surfaceDark: "Dark theme panel color",
-                borderLight: "Light theme border",
-                borderDark: "Dark theme border",
-              }).map(([key, label]) => (
-                <Field key={key} label={label} type="color" value={portfolio.site.themeColors[key]} onChange={(value) => changeThemeColor(key, value)} />
-              ))}
             </div>
             <div className="admin-divider" />
             <SectionHeading title="Rive animations" description="Upload section Rive files into public/media/rive/ or enter a public path." />
@@ -2146,11 +2437,6 @@ export default function AdminPortal({
               <RiveField label="Contact Rive file" value={portfolio.site.contactRive} defaultName="/media/rive/contact.riv" onChange={(value) => change("site", "contactRive", value)} />
               <Field label="Contact state machine" value={portfolio.site.contactRiveStateMachine} onChange={(value) => change("site", "contactRiveStateMachine", value)} />
             </div>
-            <div className="admin-grid two">
-              <AccentPicker label="Light theme accent" value={portfolio.site.accentLight} onChange={(value) => change("site", "accentLight", value)} />
-              <AccentPicker label="Dark theme accent" value={portfolio.site.accentDark} onChange={(value) => change("site", "accentDark", value)} />
-            </div>
-            <small className="admin-theme-hint">Choose each theme color independently. The defaults are green for light mode and purple for dark mode.</small>
             <label className="admin-checkbox"><input type="checkbox" checked={Boolean(portfolio.site.showIntro)} onChange={(event) => change("site", "showIntro", event.target.checked)} /> Play the intro video on page load</label>
           </>
         );
@@ -2251,22 +2537,27 @@ export default function AdminPortal({
   return (
     <main
       className={`admin-layout ${portfolio.site.dashboardTheme === "dark" ? "admin-layout-dark" : ""}`}
-      style={{ "--admin-accent": portfolio.site.dashboardAccent }}
+      style={{ "--admin-accent": getColorPalette(portfolio.site).accent }}
     >
       <aside className="admin-sidebar">
         <div className="admin-brand"><div className="admin-brand-mark">P</div><div><strong>Portfolio</strong><small>CONTROL ROOM</small></div></div>
-        <div className="admin-sidebar-label">WORKSPACE</div>
+        <div className="admin-sidebar-label">DASHBOARD</div>
         <nav aria-label="Dashboard sections">
-          {sections.map(({ id, label, icon: Icon }) => (
-            <button
-              type="button"
-              key={id}
-              className={activeSection === id ? "active" : ""}
-              aria-current={activeSection === id ? "page" : undefined}
-              onClick={() => { setActiveSection(id); setError(""); setNotice(""); }}
-            >
-              {createElement(Icon, { size: 18 })}<span>{label}</span>{activeSection === id && <span className="admin-nav-indicator" />}
-            </button>
+          {["Overview", "Portfolio content", "Website settings"].map((group) => (
+            <div className="admin-nav-group" key={group}>
+              <span className="admin-nav-group-label">{group}</span>
+              {sections.filter((section) => section.group === group).map(({ id, label, icon: Icon }) => (
+                <button
+                  type="button"
+                  key={id}
+                  className={activeSection === id ? "active" : ""}
+                  aria-current={activeSection === id ? "page" : undefined}
+                  onClick={() => { setActiveSection(id); setError(""); setNotice(""); }}
+                >
+                  {createElement(Icon, { size: 18 })}<span>{label}</span>{activeSection === id && <span className="admin-nav-indicator" />}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
       </aside>
