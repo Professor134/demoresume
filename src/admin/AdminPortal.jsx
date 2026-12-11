@@ -209,7 +209,10 @@ function MediaField({ label, value, onChange, kind, accept, defaultName }) {
   const readMedia = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (kind !== "rive" && !file.type.startsWith(`${kind}/`)) {
+    const matchesByExtension = kind === "image"
+      ? /\.(avif|bmp|gif|jpe?g|png|svg|webp)$/i.test(file.name)
+      : kind === "video" && /\.(m4v|mov|mp4|ogv|webm)$/i.test(file.name);
+    if (kind !== "rive" && !file.type.startsWith(`${kind}/`) && !matchesByExtension) {
       setError(`Choose a ${kind} file.`);
       event.target.value = "";
       return;
@@ -316,11 +319,11 @@ function SectionMediaEditor({ label, value, onChange }) {
       <label className="admin-field">
         <span>Background type</span>
         <select value={mediaType} onChange={(event) => changeMediaType(event.target.value)}>
-          <option value="image">Image / GIF</option>
+          <option value="image">Image / GIF / SVG</option>
           <option value="video">Video</option>
         </select>
       </label>
-      {mediaType === "image" && <ImageField label={`${label} background image / GIF`} value={value.image} defaultName={`/media/images/${sectionName}-background.png`} onChange={(image) => update("image", image)} />}
+      {mediaType === "image" && <ImageField label={`${label} background image / GIF / SVG`} value={value.image} defaultName={`/media/images/${sectionName}-background.png`} onChange={(image) => update("image", image)} />}
       {mediaType === "video" && <VideoField label={`${label} background video`} value={value.video} defaultName={`/media/videos/${sectionName}-background.mp4`} onChange={(video) => update("video", video)} />}
       <label className="admin-field admin-opacity-field">
         <span>Background opacity: {Math.round((Number(value.opacity ?? 0.24)) * 100)}%</span>
@@ -357,7 +360,7 @@ function SectionAppearanceEditor({ section, label, portfolio, onChange }) {
 
   return (
     <section className="admin-section-appearance">
-      <SectionHeading title={`${label} background`} description="The selected 60 / 30 / 10 palette controls interface colors. Add a section image or video here if needed." />
+      <SectionHeading title={`${label} background`} description="The selected 60 / 30 / 10 palette controls interface colors. Add an image, GIF, SVG, or video here if needed." />
       <SectionMediaEditor label={label} value={background} onChange={updateBackground} />
     </section>
   );
@@ -1177,13 +1180,13 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
                       value={selectedStyle.background?.type === "video" ? "video" : "image"}
                       onChange={(event) => updatePanelBackground("type", event.target.value)}
                     >
-                      <option value="image">Image / GIF</option>
+                      <option value="image">Image / GIF / SVG</option>
                       <option value="video">Video</option>
                     </select>
                   </label>
                   {selectedStyle.background?.type !== "video" && (
                     <ImageField
-                      label="Panel background image / GIF"
+                      label="Panel background image / GIF / SVG"
                       value={selectedStyle.background?.image || ""}
                       onChange={(value) => updatePanelBackground("image", value)}
                     />
@@ -1221,13 +1224,13 @@ function SectionPreview({ section, portfolio, isDarkTheme, onChange, editable = 
                   <label className="admin-field">
                     <span>Background type</span>
                     <select value={background.type === "video" ? "video" : "image"} onChange={(event) => updateSectionBackground("type", event.target.value)}>
-                      <option value="image">Image / GIF</option>
+                      <option value="image">Image / GIF / SVG</option>
                       <option value="video">Video</option>
                     </select>
                   </label>
                   {background.type !== "video" && (
                     <ImageField
-                      label="Content container background image / GIF"
+                      label="Content container background image / GIF / SVG"
                       value={background.image}
                       onChange={(value) => updateSectionBackground("image", value)}
                     />
@@ -2225,7 +2228,7 @@ export default function AdminPortal({
             if (current.site.colorPaletteId !== palette.id) {
               return { ...current, site: { ...current.site, customPalettes } };
             }
-            const fallback = colorPalettes.find((item) => item.id === "jet-cherry") ?? colorPalettes[0];
+            const fallback = colorPalettes.find((item) => item.id === "midnight-champagne") ?? colorPalettes[0];
             return {
               ...current,
               site: {
@@ -2305,7 +2308,7 @@ export default function AdminPortal({
             </label>
             <label className="admin-field">
               <span>Website color combination (60 / 30 / 10)</span>
-              <select value={portfolio.site.colorPaletteId || "jet-cherry"} onChange={(event) => applyPalette(event.target.value)}>
+              <select value={portfolio.site.colorPaletteId || "midnight-champagne"} onChange={(event) => applyPalette(event.target.value)}>
                 {availablePalettes.map((palette) => <option value={palette.id} key={palette.id}>{palette.label}</option>)}
               </select>
               <small>60% base, 30% surface, 10% accent. Your palette is applied to both light and dark preview modes.</small>
@@ -2376,11 +2379,11 @@ export default function AdminPortal({
                   <label className="admin-field">
                     <span>Background type</span>
                     <select value={portfolio.site.backgroundType === "video" ? "video" : "image"} onChange={(event) => changeMainBackground("backgroundType", event.target.value)}>
-                      <option value="image">Image / GIF</option>
+                      <option value="image">Image / GIF / SVG</option>
                       <option value="video">Video</option>
                     </select>
                   </label>
-                  {portfolio.site.backgroundType !== "video" && <ImageField label="Website background image / GIF" value={portfolio.site.backgroundImage} defaultName="/media/images/site-background.png" onChange={(value) => changeMainBackground("backgroundImage", value)} />}
+                  {portfolio.site.backgroundType !== "video" && <ImageField label="Website background image / GIF / SVG" value={portfolio.site.backgroundImage} defaultName="/media/images/site-background.png" onChange={(value) => changeMainBackground("backgroundImage", value)} />}
                   {portfolio.site.backgroundType === "video" && <VideoField label="Website background video" value={portfolio.site.backgroundVideo} defaultName="/media/videos/site-background.mp4" onChange={(value) => changeMainBackground("backgroundVideo", value)} />}
                   <label className="admin-field admin-opacity-field">
                     <span>Background opacity: {portfolio.site.backgroundOpacity ?? 18}%</span>

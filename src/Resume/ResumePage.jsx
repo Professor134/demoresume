@@ -2,7 +2,7 @@ import { usePortfolio } from "../data/PortfolioContext";
 import PortfolioQrCode from "../components/PortfolioQrCode";
 import { getElementTextClass, getElementTextStyle } from "../utils/textStyles";
 import { getPortfolioUrl } from "../utils/pageUrls";
-import { getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
+import { getSectionSurfaceStyle } from "../utils/sectionSurface";
 import "./resume.css";
 
 export default function ResumePage({ onReturn }) {
@@ -40,7 +40,6 @@ export default function ResumePage({ onReturn }) {
         className="resume-sheet"
         style={getSectionSurfaceStyle(appearance)}
       >
-        <SectionSurfaceBackground background={site.sectionBackgrounds.resume} />
         <header className="resume-heading">
           <div>
             <h1 data-preview-element="name" className={getElementTextClass(textStyles.name)} style={getElementTextStyle(textStyles.name)}>{personal.name}</h1>

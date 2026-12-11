@@ -46,7 +46,7 @@ export default function CinematicEffects() {
 
         if (window.matchMedia("(pointer: coarse)").matches) return undefined;
         const targets = [...document.querySelectorAll(
-          "#home [data-magnetic-character], #home [data-magnetic-target], #skills [data-magnetic-skill]"
+          "#home [data-ripple-character], #home [data-ripple-target], #skills [data-ripple-skill]"
         )].map((element) => ({
           element,
           moveX: gsap.quickTo(element, "x", { duration: 0.3, ease: "power3.out" }),
@@ -57,13 +57,12 @@ export default function CinematicEffects() {
           activeTargets.forEach((target) => {
             target.moveX(0);
             target.moveY(0);
-            target.element.classList.remove("is-magnetic-active");
           });
           activeTargets.clear();
         };
         const handlePointerMove = (event) => {
           const nextTargets = new Set();
-          const radius = 160;
+          const radius = 140;
           targets.forEach((target) => {
             const bounds = target.element.getBoundingClientRect();
             const deltaX = event.clientX - (bounds.left + bounds.width / 2);
@@ -71,19 +70,15 @@ export default function CinematicEffects() {
             const distance = Math.hypot(deltaX, deltaY);
             if (distance >= radius) return;
 
-            const strength = 20 * (1 - distance / radius);
-            target.moveX(distance ? (deltaX / distance) * strength : 0);
-            target.moveY(distance ? (deltaY / distance) * strength : 0);
-            target.element.style.setProperty("--magnetic-ripple-x", `${event.clientX - bounds.left}px`);
-            target.element.style.setProperty("--magnetic-ripple-y", `${event.clientY - bounds.top}px`);
-            target.element.classList.add("is-magnetic-active");
+            const strength = 24 * (1 - distance / radius) ** 2;
+            target.moveX(distance ? -(deltaX / distance) * strength : 0);
+            target.moveY(distance ? -(deltaY / distance) * strength : 0);
             nextTargets.add(target);
           });
           activeTargets.forEach((target) => {
             if (!nextTargets.has(target)) {
               target.moveX(0);
               target.moveY(0);
-              target.element.classList.remove("is-magnetic-active");
             }
           });
           activeTargets.clear();

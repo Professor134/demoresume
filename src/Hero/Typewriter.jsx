@@ -17,7 +17,7 @@ const Typewriter = ({ text, speed = 45 }) => {
   return (
     <span>
       {Array.from(displayed).map((letter, index) => (
-        <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>
+        <span key={`${letter}-${index}`} aria-hidden="true" className="hero-ripple-character" data-ripple-character>
           {letter === " " ? "\u00a0" : letter}
         </span>
       ))}

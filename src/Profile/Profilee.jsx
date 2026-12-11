@@ -44,16 +44,7 @@ const Profile = () => {
         style={getSectionSurfaceStyle(site.sectionStyles.profile)}
       >
         <SectionSurfaceBackground background={site.sectionBackgrounds.profile} />
-        <div className="relative z-10 flex w-full flex-col items-center gap-8 md:flex-row md:items-start">
-          {about.portrait && (
-            <figure
-              data-preview-element="portrait"
-              className="relative isolate aspect-square w-48 shrink-0 overflow-hidden sm:w-56 md:w-60"
-              style={{ backgroundColor: about.portraitBackground || "transparent" }}
-            >
-              <img src={about.portrait} alt={`${personal.name} portrait`} className="h-full w-full object-cover" />
-            </figure>
-          )}
+        <div className="relative z-10 flex w-full flex-col items-center gap-8 md:flex-row md:items-center">
           <div
             data-preview-element="profileContentPanel"
             className="relative isolate flex min-w-0 flex-1 flex-col justify-center gap-6"
@@ -82,6 +73,15 @@ const Profile = () => {
               {about.description}
             </p>
           </div>
+          {about.portrait && (
+            <figure
+              data-preview-element="portrait"
+              className="relative isolate aspect-square w-48 shrink-0 overflow-hidden rounded-2xl border border-white/60 shadow-[0_20px_50px_rgba(15,23,42,0.2)] sm:w-56 md:w-60"
+              style={{ backgroundColor: about.portraitBackground || "transparent" }}
+            >
+              <img src={about.portrait} alt={`${personal.name} portrait`} className="h-full w-full object-cover" />
+            </figure>
+          )}
         </div>
 
         <div
@@ -151,8 +151,8 @@ const Profile = () => {
                           {entry.description && <p className="profile-timeline-description">{entry.description}</p>}
                         </article>
                         <span
-                          className={`profile-timeline-point profile-timeline-point-${key}`}
-                          style={{ gridColumn: column, gridRow: 3 }}
+                          className={`profile-timeline-point profile-timeline-point-${key} profile-timeline-point-${isAbove ? "above" : "below"}`}
+                          style={{ gridColumn: column, gridRow: 2 }}
                           aria-hidden="true"
                         >
                           {key === "education" ? <GraduationCap size={19} /> : <BriefcaseBusiness size={18} />}

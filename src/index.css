@@ -114,53 +114,16 @@ html {
   z-index: 1;
 }
 
+.hero-ripple-character,
 .skill-badge {
   will-change: transform;
 }
 
-.magnetic-ripple-target {
-  position: relative;
-  isolation: isolate;
-  will-change: transform;
-}
-
-.magnetic-ripple-target::after {
-  position: absolute;
-  z-index: 3;
-  top: var(--magnetic-ripple-y, 50%);
-  left: var(--magnetic-ripple-x, 50%);
-  width: clamp(36px, 42%, 76px);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--portfolio-accent-light), transparent 20%);
-  border-radius: 50%;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--portfolio-accent-light), transparent 88%);
-  content: "";
-  opacity: 0;
-  pointer-events: none;
-  transform: translate(-50%, -50%) scale(.25);
-}
-
-.magnetic-ripple-target.is-magnetic-active::after {
-  animation: magnetic-ripple 900ms ease-out infinite;
-}
-
-@keyframes magnetic-ripple {
-  0% {
-    opacity: .7;
-    transform: translate(-50%, -50%) scale(.25);
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.7);
-  }
-}
-
-.hero-magnetic-target {
+.hero-ripple-target {
   max-width: 100%;
 }
 
-.hero-magnetic-letter {
+.hero-ripple-character {
   display: inline-block;
   vertical-align: baseline;
 }
@@ -505,10 +468,11 @@ video.portfolio-section-surface-background {
 }
 
 .profile-timeline-track {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--timeline-columns), minmax(240px, 1fr));
-  grid-template-rows: minmax(180px, 1fr) 48px minmax(180px, 1fr);
-  gap: 0 20px;
+  grid-template-rows: minmax(180px, auto) 52px minmax(180px, auto);
+  gap: 0 16px;
   min-width: max(100%, calc(var(--timeline-columns) * 260px));
   padding: 10px 0;
 }
@@ -517,13 +481,13 @@ video.portfolio-section-surface-background {
   grid-column: 1 / -1;
   grid-row: 2;
   align-self: center;
-  height: 5px;
-  background: linear-gradient(90deg, transparent, var(--portfolio-accent-light) 4%, var(--portfolio-accent-light) 96%, transparent);
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--portfolio-accent-light) 3%, var(--portfolio-accent-light) 97%, transparent);
   opacity: .9;
 }
 
 .dark .profile-timeline-axis {
-  background: linear-gradient(90deg, transparent, var(--portfolio-accent-dark) 7%, var(--portfolio-accent-dark) 93%, transparent);
+  background: linear-gradient(90deg, transparent, var(--portfolio-accent-dark) 3%, var(--portfolio-accent-dark) 97%, transparent);
 }
 
 .profile-timeline-column {
@@ -535,21 +499,25 @@ video.portfolio-section-surface-background {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: 10px 12px;
-  box-shadow: none;
+  border: 1px solid color-mix(in srgb, var(--portfolio-accent-light) 24%, var(--portfolio-surface-light));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--portfolio-surface-light) 92%, white);
+  padding: 16px;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--portfolio-base) 12%, transparent);
+}
+
+.dark .profile-timeline-entry {
+  border-color: color-mix(in srgb, var(--portfolio-accent-dark) 32%, var(--portfolio-base));
+  background: color-mix(in srgb, var(--portfolio-surface-dark) 14%, var(--portfolio-base));
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--portfolio-base) 38%, transparent);
 }
 
 .profile-timeline-entry-above {
   align-self: end;
-  padding-bottom: 14px;
 }
 
 .profile-timeline-entry-below {
   align-self: start;
-  padding-top: 14px;
 }
 
 .profile-timeline-kind {
@@ -571,13 +539,13 @@ video.portfolio-section-surface-background {
   display: grid;
   align-self: center;
   justify-self: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   place-items: center;
   border: 4px solid var(--portfolio-surface-light);
   border-radius: 50%;
   background: var(--portfolio-accent-light);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--portfolio-accent-light), transparent 58%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--portfolio-accent-light), transparent 72%);
   color: #fff;
 }
 
@@ -585,26 +553,25 @@ video.portfolio-section-surface-background {
   position: absolute;
   left: 50%;
   width: 2px;
-  height: 22px;
+  height: 24px;
   background: var(--portfolio-accent-light);
   content: "";
   transform: translateX(-50%);
 }
 
-.profile-timeline-point-education::after,
-.profile-timeline-point-experience::after {
-  top: 100%;
-}
-
-.profile-timeline-column:nth-of-type(even) .profile-timeline-point::after {
+.profile-timeline-point-above::after {
   top: auto;
   bottom: 100%;
+}
+
+.profile-timeline-point-below::after {
+  top: 100%;
 }
 
 .dark .profile-timeline-point {
   border-color: var(--portfolio-surface-dark);
   background: var(--portfolio-accent-dark);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--portfolio-accent-dark), transparent 58%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--portfolio-accent-dark), transparent 72%);
 }
 
 .dark .profile-timeline-point::after {
@@ -671,6 +638,63 @@ video.portfolio-section-surface-background {
 
 .dark .profile-timeline-empty {
   color: var(--portfolio-muted-dark);
+}
+
+@media (max-width: 767px) {
+  .profile-timeline-scroll {
+    overflow: visible;
+  }
+
+  .profile-timeline-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 0;
+    min-width: 0;
+    padding-left: 4px;
+  }
+
+  .profile-timeline-axis {
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 21px;
+    width: 3px;
+    height: auto;
+    background: linear-gradient(180deg, var(--portfolio-accent-light), color-mix(in srgb, var(--portfolio-accent-light), transparent 48%));
+  }
+
+  .dark .profile-timeline-axis {
+    background: linear-gradient(180deg, var(--portfolio-accent-dark), color-mix(in srgb, var(--portfolio-accent-dark), transparent 48%));
+  }
+
+  .profile-timeline-column {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .profile-timeline-column > .profile-timeline-entry {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: stretch;
+  }
+
+  .profile-timeline-column > .profile-timeline-point {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 40px;
+    height: 40px;
+    align-self: start;
+    justify-self: center;
+    margin-top: 4px;
+  }
+
+  .profile-timeline-point::after {
+    display: none;
+  }
 }
 
 .portfolio-shell [class*="hover:bg-[#15803D]"]:hover,
@@ -1037,11 +1061,13 @@ video.portfolio-section-surface-background {
 
 .portfolio-shell .resume-sheet {
   font-family: inherit;
+  background: #fff !important;
+  color: #111827 !important;
 }
 
 .dark .portfolio-shell .resume-sheet {
-  background: color-mix(in srgb, var(--portfolio-surface-light) 76%, transparent);
-  color: var(--portfolio-text-light);
+  background: #fff !important;
+  color: #111827 !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

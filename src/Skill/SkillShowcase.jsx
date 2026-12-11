@@ -29,10 +29,10 @@ const SkillShowcase = () => {
           style={{ left: `${skill.x}%`, top: `${skill.y}%`, transform: "translate(-50%, -50%)" }}
         >
           <div
-            data-magnetic-skill
+            data-ripple-skill
             title={`${skill.name} · ${skill.percent}%`}
             aria-label={`${skill.name}, ${skill.percent}%`}
-            className={`skill-badge magnetic-ripple-target ${skill.image ? "grid h-12 w-12 place-items-center rounded-2xl p-2 md:h-20 md:w-20" : "skill-image-placeholder grid h-12 w-12 place-items-center rounded-2xl p-1 text-center text-[10px] font-semibold md:h-20 md:w-20 md:text-xs"}`}
+            className={`skill-badge ${skill.image ? "grid h-12 w-12 place-items-center rounded-2xl p-2 md:h-20 md:w-20" : "skill-image-placeholder grid h-12 w-12 place-items-center rounded-2xl p-1 text-center text-[10px] font-semibold md:h-20 md:w-20 md:text-xs"}`}
             style={{
               width: skill.size ? `${skill.size}px` : undefined,
               height: skill.size ? `${skill.size}px` : undefined,

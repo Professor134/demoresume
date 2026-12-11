@@ -1,4 +1,5 @@
 export const colorPalettes = [
+  { id: "midnight-champagne", label: "Midnight · ivory · champagne", base: "#111827", surface: "#F7F5F0", accent: "#C2A05A" },
   { id: "ink-coral", label: "Ink navy · pearl · coral", base: "#141B2D", surface: "#F4F1EA", accent: "#FF5A4E" },
   { id: "jet-cherry", label: "Jet black · smoke gray · cherry red", base: "#0B0B0C", surface: "#8A8D93", accent: "#C81023" },
   { id: "forest-orange", label: "Forest · white · orange", base: "#0F5C45", surface: "#FFFFFF", accent: "#F28C28" },
@@ -13,7 +14,7 @@ export const colorPalettes = [
 export function getColorPalette(site = {}) {
   const palettes = [...colorPalettes, ...(Array.isArray(site.customPalettes) ? site.customPalettes : [])];
   return palettes.find((palette) => palette.id === site.colorPaletteId)
-    ?? colorPalettes.find((palette) => palette.id === "jet-cherry");
+    ?? colorPalettes.find((palette) => palette.id === "midnight-champagne");
 }
 
 export function getPaletteContrastColor(hex) {

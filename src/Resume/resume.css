@@ -2,6 +2,8 @@
   position: relative;
   min-height: 100vh;
   padding: 88px 20px 48px;
+  background: #fff;
+  color: #111827;
 }
 
 .resume-background {
@@ -52,8 +54,8 @@
   margin: 0 auto;
   border: 1px solid color-mix(in srgb, var(--portfolio-accent) 32%, transparent);
   border-radius: 12px;
-  background: color-mix(in srgb, var(--portfolio-surface-light) 70%, transparent);
-  color: var(--portfolio-text-light);
+  background: #fff;
+  color: #111827;
   padding: clamp(24px, 5vw, 52px);
   box-shadow: 0 18px 50px color-mix(in srgb, var(--portfolio-base) 22%, transparent);
 }

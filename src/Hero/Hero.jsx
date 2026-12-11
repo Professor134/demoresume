@@ -6,9 +6,9 @@ import { usePortfolio } from "../data/PortfolioContext";
 import { getElementTextStyle } from "../utils/textStyles";
 import { getSectionSurfaceClassName, getSectionSurfaceStyle, SectionSurfaceBackground } from "../utils/sectionSurface";
 
-function MagneticLabel({ text }) {
+function RippleLabel({ text }) {
   return Array.from(text).map((letter, index) => (
-    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>
+    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-ripple-character" data-ripple-character>
       {letter === " " ? "\u00a0" : letter}
     </span>
   ));
@@ -50,7 +50,7 @@ const Hero = () => {
           className="relative isolate flex w-full min-h-[260px] items-center justify-center overflow-hidden bg-transparent p-6 md:min-h-[600px] md:w-[32%] lg:p-8"
           style={getElementTextStyle(textStyles.heroVisualPanel)}
           >
-          <div className="hero-magnetic-target magnetic-ripple-target" data-magnetic-target>
+          <div className="hero-ripple-target" data-ripple-target>
             <Motion.div
               initial={{ opacity: 0, y: 24, scale: 0.92 }}
               animate={inView ? { opacity: 1, y: 0, scale: 1 } : {}}
@@ -94,14 +94,14 @@ const Hero = () => {
               >
                 <p data-preview-element="greeting" aria-label={portfolio.hero.greeting} className="text-3xl font-semibold text-slate-500 dark:text-zinc-400 sm:text-4xl lg:text-5xl" style={getElementTextStyle(portfolio.hero.greetingStyle)}>
                   {Array.from(portfolio.hero.greeting).map((letter, index) => (
-                    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>{letter === " " ? "\u00a0" : letter}</span>
+                    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-ripple-character" data-ripple-character>{letter === " " ? "\u00a0" : letter}</span>
                   ))}
                 </p>
 
                 <h1 data-preview-element="name" aria-label={portfolio.personal.name} className={`hero-name text-4xl sm:text-5xl lg:text-6xl font-bold
                 text-emerald-600 dark:text-violet-500 leading-tight mt-2`} style={getElementTextStyle(portfolio.hero.nameStyle)}>
                   {Array.from(portfolio.personal.name).map((letter, index) => (
-                    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-name-letter hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>{letter === " " ? "\u00a0" : letter}</span>
+                    <span key={`${letter}-${index}`} aria-hidden="true" className="hero-name-letter hero-ripple-character" data-ripple-character>{letter === " " ? "\u00a0" : letter}</span>
                   ))}
                 </h1>
               </Motion.div>
@@ -117,7 +117,7 @@ const Hero = () => {
                 transition={{ duration: 1.4 }}
               >
                 {Array.from(portfolio.personal.role).map((letter, index) => (
-                  <span key={`${letter}-${index}`} aria-hidden="true" className="hero-magnetic-letter magnetic-ripple-target" data-magnetic-character>{letter === " " ? "\u00a0" : letter}</span>
+                  <span key={`${letter}-${index}`} aria-hidden="true" className="hero-ripple-character" data-ripple-character>{letter === " " ? "\u00a0" : letter}</span>
                 ))}
               </Motion.p>
 
@@ -168,7 +168,7 @@ const Hero = () => {
                   data-preview-element="primaryButton"
                   style={getElementTextStyle(textStyles.primaryButton)}
                 >
-                  <MagneticLabel text={portfolio.hero.primaryButton} />
+                  <RippleLabel text={portfolio.hero.primaryButton} />
                 </Motion.a>
 
                 {/* SECONDARY */}
@@ -187,7 +187,7 @@ const Hero = () => {
                   data-preview-element="secondaryButton"
                   style={getElementTextStyle(textStyles.secondaryButton)}
                 >
-                  <MagneticLabel text={portfolio.hero.secondaryButton} />
+                  <RippleLabel text={portfolio.hero.secondaryButton} />
                 </Motion.a>
               </Motion.div>
             </div>
